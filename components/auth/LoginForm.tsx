@@ -76,7 +76,7 @@ export function LoginForm() {
           htmlFor="identifier"
           className="block text-[13px] font-medium leading-[18px] text-ink"
         >
-          ID pengguna atau email <span className="text-danger">*</span>
+          NIS atau email <span className="text-danger">*</span>
         </label>
         <Input
           id="identifier"

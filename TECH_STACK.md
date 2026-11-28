@@ -174,6 +174,7 @@ Role:
 | Tabel admin | TanStack Table (server-side pagination) |
 | Filter & pencarian | URL search params + Server Components |
 | Tanggal PKL | React Day Picker + date-fns |
+| Pengelolaan periode PKL | `periode_pkl` + `siswa.periode_id`; penetapan kelas/siswa melalui Server Action |
 | Grafik monitoring | Recharts |
 | Surat-surat PKL (izin, pengajuan, keberangkatan, tugas, penarikan) | `@react-pdf/renderer` + `pengaturan_sekolah` + `penomoran_surat` |
 | QR verifikasi surat | `qrcode` (opsional) |

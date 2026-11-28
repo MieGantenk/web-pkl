@@ -219,6 +219,7 @@ Table siswa [note: 'Data khusus siswa. Nama diambil dari pengguna.nama_lengkap.'
   nisn             varchar(30)  [unique]
   kelas            varchar(30)
   jurusan_id       uuid
+  periode_id       uuid           [note: 'Periode PKL yang ditetapkan admin; null berarti belum dikelompokkan.']
   telepon          varchar(25)
   alamat           text
   tempat_lahir     varchar(100)
@@ -231,6 +232,7 @@ Table siswa [note: 'Data khusus siswa. Nama diambil dari pengguna.nama_lengkap.'
 
   indexes {
     jurusan_id
+    periode_id
     aktif
   }
 }
@@ -675,6 +677,7 @@ Ref: guru.jurusan_id > jurusan.id [delete: set null]
 
 Ref: pengguna.id - siswa.pengguna_id [delete: cascade]
 Ref: siswa.jurusan_id > jurusan.id [delete: set null]
+Ref: siswa.periode_id > periode_pkl.id [delete: set null]
 
 Ref: instruktur.pengguna_id > pengguna.id [delete: cascade]
 Ref: instruktur.perusahaan_id > perusahaan.id [delete: cascade]

@@ -167,7 +167,10 @@ Urutan:
 4. `20261118090000_rls_perf.sql` — optimasi `auth.uid()` di policy.
 5. `20261118090100_lint_fix.sql` — `search_path` + policy terakhir.
 6. `20261118090200_function_grants.sql` — grant helper/trigger function.
-7. `seed.sql` — profil sekolah.
+7. `20261128080400_admin_periode_pkl.sql` — penetapan siswa ke periode PKL.
+8. `seed.sql` — profil sekolah.
+
+Migration periode PKL perlu diterapkan ke Supabase sebelum halaman `/admin/periode` digunakan.
 
 Jalankan:
 

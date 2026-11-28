@@ -1121,6 +1121,7 @@ export type Database = {
           nama_orangtua: string | null
           nis: string
           nisn: string | null
+          periode_id: string | null
           pengguna_id: string
           tanggal_lahir: string | null
           telepon: string | null
@@ -1138,6 +1139,7 @@ export type Database = {
           nama_orangtua?: string | null
           nis: string
           nisn?: string | null
+          periode_id?: string | null
           pengguna_id: string
           tanggal_lahir?: string | null
           telepon?: string | null
@@ -1155,6 +1157,7 @@ export type Database = {
           nama_orangtua?: string | null
           nis?: string
           nisn?: string | null
+          periode_id?: string | null
           pengguna_id?: string
           tanggal_lahir?: string | null
           telepon?: string | null
@@ -1175,6 +1178,13 @@ export type Database = {
             columns: ["pengguna_id"]
             isOneToOne: true
             referencedRelation: "pengguna"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "siswa_periode_id_fkey"
+            columns: ["periode_id"]
+            isOneToOne: false
+            referencedRelation: "periode_pkl"
             referencedColumns: ["id"]
           },
         ]
@@ -1388,6 +1398,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_set_siswa_periode: {
+        Args: {
+          p_assign?: boolean
+          p_kelas?: string | null
+          p_periode_id: string
+          p_siswa_id?: string | null
+        }
+        Returns: number
+      }
       can_grade: { Args: { target: string }; Returns: boolean }
       can_manage_tugas: { Args: { target: string }; Returns: boolean }
       can_verify_jurnal: { Args: { target: string }; Returns: boolean }

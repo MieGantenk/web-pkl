@@ -140,7 +140,7 @@ export const getSiswaPengajuan = cache(
 
     const { data: siswa, error: siswaError } = await supabase
       .from("siswa")
-      .select("id, nis, kelas, jurusan:jurusan_id(nama)")
+      .select("id, nis, kelas, periode_id, jurusan:jurusan_id(nama)")
       .eq("pengguna_id", penggunaId)
       .eq("aktif", true)
       .maybeSingle();
@@ -152,6 +152,13 @@ export const getSiswaPengajuan = cache(
     if (!siswa) {
       return { siswa: null, pengajuan: null, options };
     }
+
+    const assignedOptions = {
+      ...options,
+      periode: options.periode.filter(
+        (period) => period.id === siswa.periode_id,
+      ),
+    };
 
     const { data: memberships, error: membershipError } = await supabase
       .from("pengajuan_anggota")
@@ -168,7 +175,7 @@ export const getSiswaPengajuan = cache(
     );
 
     if (!membershipIds.length) {
-      return { siswa, pengajuan: null, options };
+      return { siswa, pengajuan: null, options: assignedOptions };
     }
 
     const { data: applications, error: applicationError } = await supabase
@@ -191,7 +198,7 @@ export const getSiswaPengajuan = cache(
       null;
 
     if (!application) {
-      return { siswa, pengajuan: null, options };
+      return { siswa, pengajuan: null, options: assignedOptions };
     }
 
     const membership = (memberships ?? []).find(
@@ -264,7 +271,7 @@ export const getSiswaPengajuan = cache(
 
     return {
       siswa,
-      options,
+      options: assignedOptions,
       pengajuan: {
         id: application.id,
         status: application.status,

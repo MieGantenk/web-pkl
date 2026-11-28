@@ -37,7 +37,7 @@ Halaman status: `403`, `404`, `error` (global, tidak dihitung).
 
 ---
 
-## 3. Admin — 22 halaman
+## 3. Admin — 23 halaman
 
 | Route | Halaman | Isi utama |
 |---|---|---|
@@ -51,6 +51,7 @@ Halaman status: `403`, `404`, `error` (global, tidak dihitung).
 | `/admin/instruktur` | Instruktur | Akun, perusahaan, peran |
 | `/admin/orang-tua` | Orang tua | Akun, relasi ke siswa |
 | `/admin/pengajuan` | Pengajuan PKL | Semua pengajuan, tinjau dokumen, setujui/tolak, timeline |
+| `/admin/periode` | Periode PKL | Buat periode, tanggal keberangkatan/penarikan, aktif/nonaktif, penetapan siswa per kelas atau individu |
 | `/admin/penempatan` | Penempatan | PKL aktif, guru/instruktur, tanggal, mulai |
 | `/admin/jurnal` | Jurnal | Monitoring semua jurnal, filter, foto |
 | `/admin/mutabaah` | Mutaba'ah | Riwayat semua siswa, filter tanggal/kelas/kelengkapan, rekap |
@@ -63,7 +64,7 @@ Halaman status: `403`, `404`, `error` (global, tidak dihitung).
 | `/admin/pengaturan` | Pengaturan | Profil sekolah, akreditasi, kop/footer, nomor surat, item mutaba'ah |
 | `/admin/audit` | Audit | Log aksi, filter pengguna/aksi/entitas/tanggal, detail + reset kata sandi akun target |
 
-> Periode PKL tidak punya halaman sendiri. Periode ditetapkan dari tingkat kelas: XI → 2026/2027, X → 2027/2028. Filter periode tersedia di halaman data siswa dan data orang tua.
+> Periode PKL dikelola admin di `/admin/periode`. Siswa yang belum ditetapkan ke periode tidak dapat membuat pengajuan PKL.
 
 ---
 
@@ -101,7 +102,7 @@ Halaman status: `403`, `404`, `error` (global, tidak dihitung).
 | `/instruktur` | Ringkasan | MVP | Antrean verifikasi langkah 2, siswa perusahaan |
 | `/instruktur/verifikasi` | Verifikasi jurnal | MVP | Antrean jurnal, filter, foto, verifikasi langkah 2 setelah guru |
 | `/instruktur/siswa` | Siswa PKL | MVP | Daftar siswa, progres jurnal, mutaba'ah |
-| `/instruktur/penilaian` | Penilaian | v1.1 | Nilai 0–100, catatan |
+| `/instruktur/penilaian` | Penilaian | v1.1 | Daftar siswa penugasan, filter perusahaan/status, nilai 0–100 dan catatan per siswa/pengajuan |
 | `/instruktur/profil` | Profil | MVP | Data, perusahaan, kata sandi |
 
 ---

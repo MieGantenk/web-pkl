@@ -3,6 +3,7 @@ import {
   BarChart3,
   BookOpen,
   Building2,
+  CalendarDays,
   ClipboardCheck,
   FileText,
   GraduationCap,
@@ -65,6 +66,7 @@ export const navigation: Record<Role, NavItem[]> = {
       children: [
         { label: "Pengajuan", href: "/admin/pengajuan", icon: FileText },
         { label: "Penempatan", href: "/admin/penempatan", icon: Building2 },
+        { label: "Periode PKL", href: "/admin/periode", icon: CalendarDays },
         { label: "Jurnal", href: "/admin/jurnal", icon: BookOpen },
         { label: "Mutaba'ah", href: "/admin/mutabaah", icon: HeartHandshake },
       ],

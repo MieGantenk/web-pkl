@@ -22,6 +22,11 @@ export type SiswaDashboardData = {
     perusahaan: { nama: string; kota: string | null } | null;
     periode: { nama: string } | null;
   } | null;
+  penilaian: {
+    nilai: number;
+    catatan: string | null;
+    updated_at: string;
+  } | null;
   jurnalHariIni: {
     id: string;
     kegiatan: string;
@@ -76,6 +81,7 @@ export const getSiswaDashboard = cache(
         today,
         siswa: null,
         pengajuan: null,
+        penilaian: null,
         jurnalHariIni: null,
         jurnalTerakhir: [],
         mutabaah: {
@@ -100,21 +106,46 @@ export const getSiswaDashboard = cache(
     }
 
     let pengajuan: SiswaDashboardData["pengajuan"] = null;
+    let penilaian: SiswaDashboardData["penilaian"] = null;
 
     if (anggota) {
-      const { data, error } = await supabase
-        .from("pengajuan_pkl")
-        .select(
-          "id, status, alasan_penolakan, tanggal_selesai, periode_id, perusahaan:perusahaan_id(nama, kota), periode:periode_id(nama)",
-        )
-        .eq("id", anggota.pengajuan_id)
-        .maybeSingle();
+      const [pengajuanResult, penilaianResult] = await Promise.all([
+        supabase
+          .from("pengajuan_pkl")
+          .select(
+            "id, status, alasan_penolakan, tanggal_selesai, periode_id, perusahaan:perusahaan_id(nama, kota), periode:periode_id(nama)",
+          )
+          .eq("id", anggota.pengajuan_id)
+          .maybeSingle(),
+        supabase
+          .from("penilaian")
+          .select("nilai, catatan, updated_at")
+          .eq("pengajuan_id", anggota.pengajuan_id)
+          .eq("siswa_id", siswa.id)
+          .eq("peran", "instruktur")
+          .maybeSingle(),
+      ]);
 
-      if (error) {
+      if (pengajuanResult.error) {
         throw new Error("Gagal memuat pengajuan PKL.");
       }
 
-      pengajuan = data;
+      if (penilaianResult.error) {
+        throw new Error("Gagal memuat penilaian instruktur.");
+      }
+
+      pengajuan = pengajuanResult.data;
+      if (
+        pengajuan &&
+        penilaianResult.data &&
+        penilaianResult.data.nilai !== null
+      ) {
+        penilaian = {
+          nilai: penilaianResult.data.nilai,
+          catatan: penilaianResult.data.catatan,
+          updated_at: penilaianResult.data.updated_at,
+        };
+      }
     }
 
     const { data: jurnal, error: jurnalError } = await supabase
@@ -185,6 +216,7 @@ export const getSiswaDashboard = cache(
       today,
       siswa,
       pengajuan,
+      penilaian,
       jurnalHariIni,
       jurnalTerakhir: (jurnal ?? []).map((entry) => ({
         id: entry.id,

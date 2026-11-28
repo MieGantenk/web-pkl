@@ -265,12 +265,13 @@ Keterangan: F = full, C = create/update, R = read, V = verify, self = data sendi
 
 | ID | Requirement | Acceptance |
 |---|---|---|
-| MST-01 | CRUD siswa, guru, jurusan, perusahaan | Validasi unik NIS/NISN/NIP/email; periode PKL ditetapkan dari kelas: XI → 2026/2027, X → 2027/2028 |
+| MST-01 | CRUD siswa, guru, jurusan, perusahaan, dan periode PKL | Validasi data unik; admin menetapkan periode, tanggal keberangkatan/penarikan, status aktif, serta siswa per kelas atau satu per satu. Penghapusan periode meminta konfirmasi; pengajuan yang masih memakai periode mencegah penghapusan, sedangkan siswa dan form Mutaba'ah tetap tersimpan tanpa tautan periode |
 | MST-02 | Hubungkan instruktur ke perusahaan | Satu instruktur bisa di beberapa perusahaan |
 | MST-03 | Hubungkan orang tua ke siswa | Satu ortu bisa punya beberapa anak |
 | MST-04 | Pencarian, filter, pagination server-side | 1.853 jurnal tidak dimuat sekaligus |
 | MST-05 | Nonaktifkan user tanpa menghapus data | Riwayat tetap utuh |
 | MST-06 | Naik kelas massal | X menjadi XI, XI menjadi XII; konfirmasi global; kelas XII tidak diubah |
+| MST-07 | Admin mengelola periode PKL dan daftar pesertanya | Satu periode punya tanggal keberangkatan/penarikan; siswa ditetapkan per kelas atau satu per satu dan tidak berpindah dari periode lain tanpa tindakan admin |
 
 ### 9.3 Pengajuan & surat
 

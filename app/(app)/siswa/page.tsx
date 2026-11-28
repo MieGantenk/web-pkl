@@ -4,6 +4,7 @@ import { format, parseISO } from "date-fns";
 import { id as localeId } from "date-fns/locale";
 import {
   ArrowRight,
+  Award,
   BookOpen,
   CalendarDays,
   CircleAlert,
@@ -57,6 +58,12 @@ function formatDay(isoDate: string) {
 
 function formatTime(value: string | null) {
   return value ? value.slice(0, 5) : null;
+}
+
+function formatScore(value: number) {
+  return new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(
+    value,
+  );
 }
 
 export default async function SiswaHomePage() {
@@ -274,6 +281,59 @@ export default async function SiswaHomePage() {
               </div>
             </section>
           )}
+
+          {data.penilaian ? (
+            <section
+              className={cn(card, "mt-6 sm:mt-8")}
+              aria-labelledby="penilaian-instruktur-title"
+            >
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-3">
+                  <Award
+                    className="mt-0.5 size-5 shrink-0 text-brand-600"
+                    strokeWidth={1.75}
+                    aria-hidden
+                  />
+                  <div>
+                    <h2
+                      id="penilaian-instruktur-title"
+                      className="text-xl font-semibold text-ink"
+                    >
+                      Penilaian instruktur
+                    </h2>
+                    <p className="mt-1 text-sm text-muted">
+                      Nilai untuk penempatan PKL Anda.
+                    </p>
+                  </div>
+                </div>
+                <div className="sm:text-right">
+                  <p className="text-sm text-muted">Nilai akhir</p>
+                  <p className="mt-0.5 font-display text-3xl font-semibold leading-9 tabular-nums text-ink">
+                    {formatScore(data.penilaian.nilai)}
+                    <span className="ml-1 text-base font-medium text-muted">
+                      / 100
+                    </span>
+                  </p>
+                </div>
+              </div>
+              {data.penilaian.catatan ? (
+                <div className="mt-4 border-t border-border pt-4">
+                  <p className="text-sm font-semibold text-ink">
+                    Catatan instruktur
+                  </p>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-[22px] text-ink-soft">
+                    {data.penilaian.catatan}
+                  </p>
+                </div>
+              ) : null}
+              <p className="mt-3 text-xs text-muted">
+                Diperbarui{" "}
+                {format(parseISO(data.penilaian.updated_at), "d MMM yyyy", {
+                  locale: localeId,
+                })}
+              </p>
+            </section>
+          ) : null}
 
           <section className="mt-6 sm:mt-8" aria-labelledby="hari-ini-title">
             <h2 id="hari-ini-title" className="sr-only">
