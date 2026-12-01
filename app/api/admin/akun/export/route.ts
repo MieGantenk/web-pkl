@@ -1,6 +1,5 @@
 import { renderAccountListPdf } from "@/lib/letters/render-account-list";
 import { getAccountExportRole } from "@/lib/account-export";
-import { getPeriodeKelas } from "@/lib/periode-kelas";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
@@ -88,8 +87,8 @@ export async function GET(request: Request) {
 
     const { data: siswa, error: siswaError } = await admin
       .from("siswa")
-      .select("id, pengguna_id, kelas")
-      .not("kelas", "is", null);
+      .select("id, pengguna_id")
+      .eq("periode_id", periode.id);
 
     if (siswaError) {
       return Response.json(
@@ -98,10 +97,7 @@ export async function GET(request: Request) {
       );
     }
 
-    const siswaPeriode = siswa.filter(
-      (row) =>
-        getPeriodeKelas(row.kelas)?.tahunAjaran === periode?.tahun_ajaran,
-    );
+    const siswaPeriode = siswa ?? [];
     const siswaIds = siswaPeriode.map((row) => row.id);
 
     if (roleOption.role === "siswa") {
