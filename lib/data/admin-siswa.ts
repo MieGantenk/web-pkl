@@ -1,7 +1,6 @@
 import { cache } from "react";
 import { connection } from "next/server";
 
-import { getPeriodeKelas } from "@/lib/periode-kelas";
 import type { StatusJurnal, StatusPengajuan } from "@/lib/status";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -117,8 +116,7 @@ export async function getSiswaList(params: {
     await Promise.all([
       admin
         .from("siswa")
-        .select("kelas")
-        .not("kelas", "is", null)
+        .select("kelas, periode_id")
         .order("kelas", { ascending: true }),
       admin
         .from("periode_pkl")
@@ -162,9 +160,6 @@ export async function getSiswaList(params: {
   }
 
   const periodRows = periodeResult.data ?? [];
-  const periodeByTahun = new Map(
-    periodRows.map((periode) => [periode.tahun_ajaran, periode]),
-  );
   const latestStatusByStudent = new Map<string, StatusPengajuan>();
 
   for (const placement of placementsResult.data ?? []) {
@@ -175,28 +170,18 @@ export async function getSiswaList(params: {
     }
   }
 
-  function periodeForKelas(kelas: string | null): PeriodeRef | null {
-    const mapping = getPeriodeKelas(kelas);
-
-    if (!mapping) {
-      return null;
+  const periodCounts = new Map<string, number>();
+  for (const row of kelasResult.data ?? []) {
+    if (row.periode_id) {
+      periodCounts.set(
+        row.periode_id,
+        (periodCounts.get(row.periode_id) ?? 0) + 1,
+      );
     }
-
-    const periode = periodeByTahun.get(mapping.tahunAjaran);
-
-    return periode ? { id: periode.id, nama: periode.nama } : null;
   }
 
   const periodeOptions: PeriodeOption[] = periodRows.map((periode) => {
-    let siswa = 0;
-
-    for (const [kelas, jumlah] of Object.entries(kelasCounts)) {
-      if (getPeriodeKelas(kelas)?.tahunAjaran === periode.tahun_ajaran) {
-        siswa += jumlah;
-      }
-    }
-
-    return { ...periode, siswa };
+    return { ...periode, siswa: periodCounts.get(periode.id) ?? 0 };
   });
 
   function emptyResult(): SiswaListResult {
@@ -233,8 +218,6 @@ export async function getSiswaList(params: {
     }
   }
 
-  let periodeKelas: string[] | null = null;
-
   if (params.periode) {
     const selected = periodRows.find(
       (periode) => periode.id === params.periode,
@@ -243,21 +226,12 @@ export async function getSiswaList(params: {
     if (!selected) {
       return emptyResult();
     }
-
-    periodeKelas = existingKelas.filter(
-      (kelas) =>
-        getPeriodeKelas(kelas)?.tahunAjaran === selected.tahun_ajaran,
-    );
-
-    if (!periodeKelas.length) {
-      return emptyResult();
-    }
   }
 
   let query = admin
     .from("siswa")
     .select(
-      "id, nis, kelas, aktif, pengguna:pengguna_id(nama_lengkap, username, aktif)",
+      "id, nis, kelas, aktif, periode_id, periode:periode_id(id, nama), pengguna:pengguna_id(nama_lengkap, username, aktif)",
       { count: "exact" },
     )
     .order("kelas", { ascending: true })
@@ -272,8 +246,8 @@ export async function getSiswaList(params: {
     query = query.eq("kelas", params.kelas);
   }
 
-  if (periodeKelas) {
-    query = query.in("kelas", periodeKelas);
+  if (params.periode) {
+    query = query.eq("periode_id", params.periode);
   }
 
   if (params.status === "aktif") {
@@ -299,7 +273,7 @@ export async function getSiswaList(params: {
       nama: row.pengguna?.nama_lengkap ?? "Tanpa nama",
       username: row.pengguna?.username ?? "—",
       pengajuanStatus: latestStatusByStudent.get(row.id) ?? null,
-      periode: periodeForKelas(row.kelas),
+      periode: row.periode,
     })),
     total,
     page,
@@ -319,7 +293,7 @@ export const getSiswaDetail = cache(
     const { data, error } = await admin
       .from("siswa")
       .select(
-        "id, nis, nisn, kelas, telepon, alamat, nama_orangtua, telepon_orangtua, jurusan_id, aktif, pengguna:pengguna_id(id, nama_lengkap, username, email, aktif), jurusan:jurusan_id(id, nama)",
+        "id, nis, nisn, kelas, telepon, alamat, nama_orangtua, telepon_orangtua, jurusan_id, aktif, pengguna:pengguna_id(id, nama_lengkap, username, email, aktif), jurusan:jurusan_id(id, nama), periode:periode_id(id, nama)",
       )
       .eq("id", id)
       .maybeSingle();
@@ -332,7 +306,7 @@ export const getSiswaDetail = cache(
       return null;
     }
 
-    const [pengajuanResult, jurnalResult, periodeResult] = await Promise.all([
+    const [pengajuanResult, jurnalResult] = await Promise.all([
       admin
         .from("pengajuan_anggota")
         .select(
@@ -348,24 +322,11 @@ export const getSiswaDetail = cache(
         .eq("siswa_id", data.id)
         .order("tanggal", { ascending: false })
         .limit(3),
-      admin
-        .from("periode_pkl")
-        .select("id, nama, tahun_ajaran"),
     ]);
 
-    if (pengajuanResult.error || jurnalResult.error || periodeResult.error) {
+    if (pengajuanResult.error || jurnalResult.error) {
       throw new Error("Gagal memuat riwayat siswa.");
     }
-
-    const mapping = getPeriodeKelas(data.kelas);
-    const periodeRow = mapping
-      ? (periodeResult.data ?? []).find(
-          (periode) => periode.tahun_ajaran === mapping.tahunAjaran,
-        )
-      : null;
-    const periode = periodeRow
-      ? { id: periodeRow.id, nama: periodeRow.nama }
-      : null;
 
     return {
       id: data.id,
@@ -379,7 +340,7 @@ export const getSiswaDetail = cache(
       jurusan_id: data.jurusan_id,
       pengguna: data.pengguna,
       jurusan: data.jurusan,
-      periode,
+      periode: data.periode,
       pengajuan: pengajuanResult.data?.pengajuan ?? null,
       jurnal: jurnalResult.data ?? [],
     };

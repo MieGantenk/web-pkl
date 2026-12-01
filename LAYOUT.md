@@ -338,6 +338,13 @@ Kelola data siswa, kelas, dan status PKL.
 
 - Gunakan header halaman standar dan satu card ringkas.
 - Sediakan tombol **Unduh PDF** terpisah untuk siswa, instruktur, guru, dan orang tua.
+
+#### Periode PKL — `/admin/periode`
+
+- Admin membuat dan mengubah nama periode, tahun ajaran, tanggal keberangkatan, tanggal penarikan, dan status aktif.
+- Periode menampilkan jumlah siswa dan rentang tanggal; siswa dapat ditetapkan sekaligus berdasarkan kelas atau satu per satu.
+- Daftar siswa dapat dicari dan difilter kelas dengan pagination server-side. Siswa yang sudah masuk periode lain tidak dipindahkan otomatis.
+- Tanggal periode menjadi acuan pengajuan baru; perubahan periode tidak mengubah tanggal penempatan yang sudah tersimpan.
 - Setiap PDF hanya berisi satu role dengan kolom nama lengkap, username, dan email.
 - Jangan sertakan kata sandi di PDF.
 
@@ -535,7 +542,25 @@ Verifikasi Jurnal                         3 siap diverifikasi
 - Filter dan pilihan jurnal disimpan di URL; pada HP antrean dan detail tersusun vertikal.
 - Antrean kosong menampilkan petunjuk untuk menghubungi admin bila siswa belum ditetapkan.
 
-### 3.14 Jurnal Anak — `/ortu/jurnal`
+### 3.14 Penilaian Instruktur — `/instruktur/penilaian`
+
+```
+Penilaian PKL                             12 siswa · 7 sudah dinilai
+[Cari nama/NIS/kelas] [Perusahaan ▾] [Status penilaian ▾] [Cari] [Reset]
+┌──────────────────────────────────────────────────────────────┐
+│ Nama · NIS · Kelas                 Status PKL · Status nilai │
+│ Perusahaan · tanggal PKL                                    │
+│ Nilai akhir [0–100]  Catatan penilaian              [Simpan] │
+└──────────────────────────────────────────────────────────────┘
+```
+
+- Hanya siswa dari penugasan perusahaan aktif yang dapat dinilai; setiap nilai terikat ke siswa dan pengajuan PKL.
+- Nilai 0–100 hingga dua angka desimal; catatan bersifat opsional.
+- Nilai instruktur yang sudah diisi instruktur lain ditampilkan read-only.
+- Pencarian, filter perusahaan/status, dan pagination tersimpan di URL; kartu tetap satu kolom di HP.
+- Ringkasan menampilkan jumlah siswa, sudah dinilai, dan belum dinilai; sediakan empty state untuk akun tanpa penugasan dan hasil filter kosong.
+
+### 3.15 Jurnal Anak — `/ortu/jurnal`
 
 ```
 Jurnal Anak                              Fauzi · Farel · NIS 20240001

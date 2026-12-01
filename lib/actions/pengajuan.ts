@@ -253,6 +253,7 @@ async function getActiveOptions(
   supabase: Awaited<ReturnType<typeof createClient>>,
   perusahaanId: string,
   periodeId: string,
+  siswaId: string,
 ): Promise<
   | { ok: false; message: string; fieldErrors?: Record<string, string> }
   | {
@@ -265,7 +266,7 @@ async function getActiveOptions(
       };
     }
 > {
-  const [perusahaanResult, periodeResult] = await Promise.all([
+  const [perusahaanResult, periodeResult, siswaResult] = await Promise.all([
     supabase
       .from("perusahaan")
       .select("id, aktif")
@@ -276,9 +277,14 @@ async function getActiveOptions(
       .select("id, aktif, tanggal_mulai, tanggal_selesai")
       .eq("id", periodeId)
       .maybeSingle(),
+    supabase
+      .from("siswa")
+      .select("id, periode_id")
+      .eq("id", siswaId)
+      .maybeSingle(),
   ]);
 
-  if (perusahaanResult.error || periodeResult.error) {
+  if (perusahaanResult.error || periodeResult.error || siswaResult.error) {
     return {
       ok: false,
       message: "Pilihan pengajuan belum dapat diperiksa.",
@@ -301,6 +307,16 @@ async function getActiveOptions(
       message: "Periksa kembali data pengajuan.",
       fieldErrors: {
         periode_id: "Periode PKL tidak aktif atau tidak ditemukan.",
+      },
+    };
+  }
+
+  if (siswaResult.data?.periode_id !== periodeId) {
+    return {
+      ok: false,
+      message: "Periksa kembali data pengajuan.",
+      fieldErrors: {
+        periode_id: "Periode ini belum ditetapkan untuk akun Anda.",
       },
     };
   }
@@ -376,6 +392,7 @@ export async function createPengajuanAction(
     session.supabase,
     perusahaan.id,
     data.periode_id,
+    session.siswaId,
   );
 
   if (!options.ok) {
@@ -445,7 +462,7 @@ export async function updatePengajuanDraftAction(
 
   const { data: current, error } = await session.supabase
     .from("pengajuan_pkl")
-    .select("id, status, dibuat_oleh")
+    .select("id, status, dibuat_oleh, periode_id")
     .eq("id", parsedId.data)
     .maybeSingle();
 
@@ -489,6 +506,7 @@ export async function updatePengajuanDraftAction(
     session.supabase,
     perusahaan.id,
     data.periode_id,
+    session.siswaId,
   );
 
   if (!options.ok) {
@@ -534,7 +552,7 @@ export async function submitPengajuanAction(
 
   const { data: current, error } = await session.supabase
     .from("pengajuan_pkl")
-    .select("id, status, dibuat_oleh, guru_pembimbing_id")
+    .select("id, status, dibuat_oleh, guru_pembimbing_id, periode_id")
     .eq("id", parsedId.data)
     .maybeSingle();
 
@@ -544,6 +562,33 @@ export async function submitPengajuanAction(
 
   if (current.status !== "draft") {
     return { ok: false, message: "Pengajuan sudah dikirim." };
+  }
+
+  const [studentResult, periodResult] = await Promise.all([
+    session.supabase
+      .from("siswa")
+      .select("periode_id")
+      .eq("id", session.siswaId)
+      .maybeSingle(),
+    session.supabase
+      .from("periode_pkl")
+      .select("id, aktif")
+      .eq("id", current.periode_id)
+      .maybeSingle(),
+  ]);
+
+  if (studentResult.error || periodResult.error) {
+    return { ok: false, message: "Periode PKL belum dapat diperiksa." };
+  }
+
+  if (
+    studentResult.data?.periode_id !== current.periode_id ||
+    !periodResult.data?.aktif
+  ) {
+    return {
+      ok: false,
+      message: "Periode pada draft tidak lagi aktif atau tidak sesuai penetapan Anda.",
+    };
   }
 
   if (!current.guru_pembimbing_id) {
@@ -612,7 +657,7 @@ export async function addAnggotaAction(
 
   const { data: current, error } = await session.supabase
     .from("pengajuan_pkl")
-    .select("id, status, dibuat_oleh")
+    .select("id, status, dibuat_oleh, periode_id")
     .eq("id", parsedId.data)
     .maybeSingle();
 
@@ -625,9 +670,27 @@ export async function addAnggotaAction(
   }
 
   const admin = createAdminClient();
+  const { data: currentStudent, error: currentStudentError } =
+    await session.supabase
+      .from("siswa")
+      .select("periode_id")
+      .eq("id", session.siswaId)
+      .maybeSingle();
+
+  if (currentStudentError || !currentStudent) {
+    return { ok: false, message: "Periode PKL siswa belum dapat diperiksa." };
+  }
+
+  if (currentStudent.periode_id !== current.periode_id) {
+    return {
+      ok: false,
+      message: "Draft ini tidak sesuai dengan periode PKL Anda saat ini. Hubungi admin sekolah.",
+    };
+  }
+
   const { data: candidate, error: candidateError } = await admin
     .from("siswa")
-    .select("id, nis, aktif, pengguna:pengguna_id(nama_lengkap)")
+    .select("id, nis, aktif, periode_id, pengguna:pengguna_id(nama_lengkap)")
     .eq("nis", parsed.data.nis)
     .maybeSingle();
 
@@ -640,6 +703,16 @@ export async function addAnggotaAction(
       ok: false,
       message: "Periksa kembali NIS anggota.",
       fieldErrors: { nis: "Siswa dengan NIS tersebut tidak ditemukan atau nonaktif." },
+    };
+  }
+
+  if (candidate.periode_id !== current.periode_id) {
+    return {
+      ok: false,
+      message: "Siswa harus ditetapkan ke periode yang sama untuk bergabung.",
+      fieldErrors: {
+        nis: "Siswa belum ditetapkan ke periode PKL yang sama.",
+      },
     };
   }
 

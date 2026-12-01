@@ -305,7 +305,7 @@ export default async function SiswaPengajuanPage() {
               <EmptyState
                 icon={CircleAlert}
                 title="Pengajuan belum bisa dibuat"
-                description="Belum ada periode PKL aktif. Hubungi admin sekolah."
+                description="Anda belum ditetapkan ke periode PKL yang aktif. Hubungi admin sekolah."
               />
             </div>
           )}

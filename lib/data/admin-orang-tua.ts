@@ -1,7 +1,6 @@
 import { cache } from "react";
 import { connection } from "next/server";
 
-import { getPeriodeKelas } from "@/lib/periode-kelas";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const ORANG_TUA_PAGE_SIZE = 10;
@@ -90,7 +89,7 @@ export async function getOrangTuaList(params: {
     admin
       .from("siswa")
       .select(
-        "id, nis, kelas, aktif, pengguna:pengguna_id(nama_lengkap)",
+        "id, nis, kelas, aktif, periode_id, periode:periode_id(id, nama), pengguna:pengguna_id(nama_lengkap)",
       ),
     admin
       .from("orang_tua_siswa")
@@ -110,32 +109,17 @@ export async function getOrangTuaList(params: {
     throw new Error("Gagal memuat relasi anak.");
   }
 
-  const periodRows = periodeResult.data ?? [];
-  const periodeByTahun = new Map(
-    periodRows.map((periode) => [periode.tahun_ajaran, periode]),
-  );
   const siswaById = new Map(
     (siswaResult.data ?? []).map((siswa) => [siswa.id, siswa]),
   );
 
-  function periodeForKelas(kelas: string | null): PeriodeRef | null {
-    const mapping = getPeriodeKelas(kelas);
-
-    if (!mapping) {
-      return null;
-    }
-
-    const periode = periodeByTahun.get(mapping.tahunAjaran);
-
-    return periode ? { id: periode.id, nama: periode.nama } : null;
-  }
-
   const anakByPengguna = new Map<string, RelasiAnak[]>();
   const parentIdsByPeriode = new Map<string, Set<string>>();
+  const periodRows = periodeResult.data ?? [];
 
   for (const relation of relasiResult.data ?? []) {
     const siswa = siswaById.get(relation.siswa_id);
-    const periode = siswa ? periodeForKelas(siswa.kelas) : null;
+    const periode = siswa?.periode ?? null;
 
     if (periode) {
       const parents =
@@ -256,7 +240,7 @@ export const getOrangTuaDetail = cache(
     await connection();
 
     const admin = createAdminClient();
-    const [dataResult, relationResult, periodeResult] = await Promise.all([
+    const [dataResult, relationResult] = await Promise.all([
       admin
         .from("pengguna")
         .select(
@@ -267,21 +251,13 @@ export const getOrangTuaDetail = cache(
       admin
         .from("orang_tua_siswa")
         .select(
-          "id, hubungan, siswa:siswa_id(id, nis, kelas, aktif, pengguna:pengguna_id(nama_lengkap))",
+          "id, hubungan, siswa:siswa_id(id, nis, kelas, aktif, periode:periode_id(id, nama), pengguna:pengguna_id(nama_lengkap))",
         )
         .eq("pengguna_id", penggunaId)
         .order("created_at", { ascending: true }),
-      admin
-        .from("periode_pkl")
-        .select("id, nama, tahun_ajaran")
-        .order("tanggal_mulai", { ascending: true }),
     ]);
 
-    if (
-      dataResult.error ||
-      relationResult.error ||
-      periodeResult.error
-    ) {
+    if (dataResult.error || relationResult.error) {
       throw new Error("Gagal memuat data orang tua.");
     }
 
@@ -289,25 +265,6 @@ export const getOrangTuaDetail = cache(
 
     if (!data || data.peran !== "ortu") {
       return null;
-    }
-
-    const periodeByTahun = new Map(
-      (periodeResult.data ?? []).map((periode) => [
-        periode.tahun_ajaran,
-        periode,
-      ]),
-    );
-
-    function periodeForKelas(kelas: string | null): PeriodeRef | null {
-      const mapping = getPeriodeKelas(kelas);
-
-      if (!mapping) {
-        return null;
-      }
-
-      const periode = periodeByTahun.get(mapping.tahunAjaran);
-
-      return periode ? { id: periode.id, nama: periode.nama } : null;
     }
 
     const anak: RelasiAnak[] = (relationResult.data ?? []).map(
@@ -322,7 +279,7 @@ export const getOrangTuaDetail = cache(
               nis: relation.siswa.nis,
               kelas: relation.siswa.kelas,
               aktif: relation.siswa.aktif,
-              periode: periodeForKelas(relation.siswa.kelas),
+              periode: relation.siswa.periode,
             }
           : null,
       }),

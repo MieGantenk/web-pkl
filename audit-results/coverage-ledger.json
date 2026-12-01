@@ -1,0 +1,1075 @@
+[
+  {
+    "coverage_id": "app%2F%28auth%29%2Flogin%2Fpage.tsx%23ForgotPasswordForm::lib%2Factions%2Fpassword-reset.ts%23resetPasswordFromLoginAction::lib%2Factions%2Fpassword-reset.ts::WEB-PROTOCOL-AND-AUTH.md%23Password%20reset%20and%20broader%20recovery",
+    "canonical_refs": {
+      "surface": "app/(auth)/login/page.tsx#ForgotPasswordForm",
+      "boundary": "lib/actions/password-reset.ts#resetPasswordFromLoginAction",
+      "subsystem": "lib/actions/password-reset.ts",
+      "attack_class": "WEB-PROTOCOL-AND-AUTH.md#Password reset and broader recovery"
+    },
+    "surface": "app/(auth)/login/page.tsx#ForgotPasswordForm",
+    "boundary": "lib/actions/password-reset.ts#resetPasswordFromLoginAction",
+    "subsystem": "lib/actions/password-reset.ts",
+    "attack_class": "WEB-PROTOCOL-AND-AUTH.md#Password reset and broader recovery",
+    "starting_paths": [
+      "app/(auth)/login/page.tsx",
+      "components/auth/ForgotPasswordForm.tsx",
+      "lib/actions/password-reset.ts",
+      "scripts/import-guru-pegawai.mjs"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "WEB-PROTOCOL-AND-AUTH.md#Password reset and broader recovery",
+      "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+      "WEB-PROTOCOL-AND-AUTH.md#Universal moves",
+      "WEB-PROTOCOL-AND-AUTH.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "recon-auth",
+    "reviewed_paths": [
+      "app/(auth)/login/page.tsx",
+      "components/auth/ForgotPasswordForm.tsx",
+      "lib/actions/password-reset.ts",
+      "lib/password.ts",
+      "scripts/import-guru-pegawai.mjs"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-auth",
+        "reviewed_paths": [
+          "app/(auth)/login/page.tsx",
+          "components/auth/ForgotPasswordForm.tsx",
+          "lib/actions/password-reset.ts",
+          "lib/password.ts",
+          "scripts/import-guru-pegawai.mjs"
+        ],
+        "invariant": "A password reset must prove control of the account email or an authenticated session before changing the credential.",
+        "method": "source",
+        "result": "Public Server Action resets the Supabase Auth password when the supplied username/email pair matches; it returns the generated password and requires no email proof or authenticated session.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "AUTH-RESET-001"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "app%2F%28auth%29%2Flogin%2Fpage.tsx%23LoginForm::lib%2Factions%2Fauth.ts%23loginAction::lib%2Factions%2Fauth.ts::ATTACK-CLASSES.md%23Business%20logic",
+    "canonical_refs": {
+      "surface": "app/(auth)/login/page.tsx#LoginForm",
+      "boundary": "lib/actions/auth.ts#loginAction",
+      "subsystem": "lib/actions/auth.ts",
+      "attack_class": "ATTACK-CLASSES.md#Business logic"
+    },
+    "surface": "app/(auth)/login/page.tsx#LoginForm",
+    "boundary": "lib/actions/auth.ts#loginAction",
+    "subsystem": "lib/actions/auth.ts",
+    "attack_class": "ATTACK-CLASSES.md#Business logic",
+    "starting_paths": [
+      "app/(auth)/login/page.tsx",
+      "components/auth/LoginForm.tsx",
+      "lib/actions/auth.ts",
+      "proxy.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+    "selected_companion_blocks": [
+      "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+      "WEB-PROTOCOL-AND-AUTH.md#Universal moves",
+      "WEB-PROTOCOL-AND-AUTH.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "recon-auth",
+    "reviewed_paths": [
+      "app/(auth)/login/page.tsx",
+      "components/auth/LoginForm.tsx",
+      "lib/actions/auth.ts",
+      "lib/validators/auth.ts",
+      "proxy.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-auth",
+        "reviewed_paths": [
+          "app/(auth)/login/page.tsx",
+          "components/auth/LoginForm.tsx",
+          "lib/actions/auth.ts",
+          "lib/validators/auth.ts",
+          "proxy.ts"
+        ],
+        "invariant": "Repeated authentication failures should be bounded by an application, edge, or identity-provider rate limit.",
+        "method": "source",
+        "result": "Source has no application-level login attempt counter, IP/account lockout, delay, or CAPTCHA; the public anon client also permits direct password grants outside the action. Only external Supabase Auth or hosting/WAF controls could bound brute force.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "AUTH-LOGIN-RATE-001"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "app%2Fapi%2F%2A%2A%2Froute.ts%23GET%20handlers::lib%2Fauth.ts%23getCurrentProfile::app%2Fapi::ATTACK-CLASSES.md%23Access%20control",
+    "canonical_refs": {
+      "surface": "app/api/**/route.ts#GET handlers",
+      "boundary": "lib/auth.ts#getCurrentProfile",
+      "subsystem": "app/api",
+      "attack_class": "ATTACK-CLASSES.md#Access control"
+    },
+    "surface": "app/api/**/route.ts#GET handlers",
+    "boundary": "lib/auth.ts#getCurrentProfile",
+    "subsystem": "app/api",
+    "attack_class": "ATTACK-CLASSES.md#Access control",
+    "starting_paths": [
+      "app/api/notifikasi/route.ts",
+      "app/api/surat/[id]/pdf/route.ts",
+      "app/api/guru/jurnal/[id]/export/route.ts",
+      "app/api/admin/laporan/export/route.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Access control",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "recon-api",
+    "reviewed_paths": [
+      "app/api/notifikasi/route.ts",
+      "app/api/surat/[id]/pdf/route.ts",
+      "app/api/guru/jurnal/[id]/export/route.ts",
+      "app/api/admin/laporan/export/route.ts",
+      "lib/auth.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-api",
+        "reviewed_paths": [
+          "app/api/notifikasi/route.ts",
+          "app/api/surat/[id]/pdf/route.ts",
+          "app/api/guru/jurnal/[id]/export/route.ts",
+          "app/api/admin/laporan/export/route.ts",
+          "lib/auth.ts"
+        ],
+        "invariant": "Every API route must authenticate and authorize the caller before returning protected data.",
+        "method": "source",
+        "result": "All four API handlers are GET; notifikasi requires an active profile, surat PDF uses RLS for non-admin, guru export requires role guru and RLS, and laporan export requires admin. No mutating API route was found.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "app%2Fapi%2Fguru%2Fjurnal%2F%5Bid%5D%2Fexport%2Froute.ts%23CSV%20export::app%2Fapi%2Fguru%2Fjurnal%2F%5Bid%5D%2Fexport%2Froute.ts%23csvCell::app%2Fapi%2Fguru%2Fjurnal::ATTACK-CLASSES.md%23Injection",
+    "canonical_refs": {
+      "surface": "app/api/guru/jurnal/[id]/export/route.ts#CSV export",
+      "boundary": "app/api/guru/jurnal/[id]/export/route.ts#csvCell",
+      "subsystem": "app/api/guru/jurnal",
+      "attack_class": "ATTACK-CLASSES.md#Injection"
+    },
+    "surface": "app/api/guru/jurnal/[id]/export/route.ts#CSV export",
+    "boundary": "app/api/guru/jurnal/[id]/export/route.ts#csvCell",
+    "subsystem": "app/api/guru/jurnal",
+    "attack_class": "ATTACK-CLASSES.md#Injection",
+    "starting_paths": [
+      "app/api/guru/jurnal/[id]/export/route.ts",
+      "lib/actions/jurnal.ts",
+      "lib/validators/jurnal.ts",
+      "app/(app)/guru/siswa/[id]/page.tsx"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Injection",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "recon-api",
+    "reviewed_paths": [
+      "app/api/guru/jurnal/[id]/export/route.ts",
+      "app/api/admin/laporan/export/route.ts",
+      "lib/actions/jurnal.ts",
+      "lib/validators/jurnal.ts",
+      "app/(app)/guru/siswa/[id]/page.tsx"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-api",
+        "reviewed_paths": [
+          "app/api/guru/jurnal/[id]/export/route.ts",
+          "app/api/admin/laporan/export/route.ts",
+          "lib/actions/jurnal.ts",
+          "lib/validators/jurnal.ts",
+          "app/(app)/guru/siswa/[id]/page.tsx"
+        ],
+        "invariant": "CSV cells derived from untrusted user text must not be interpreted as spreadsheet formulas.",
+        "method": "source",
+        "result": "Guru journal export quotes cells but does not neutralize leading = + - @; student-controlled kegiatan/deskripsi are exported. Admin laporan export has a formula guard.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "INJECT-CSV-001"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "components%2Fapp%2FNotificationBell.tsx%23rendered%20user%20data::app%2Flayout.tsx%23React%20output%20escaping::components::CLIENT-SIDE.md%23DOM-based%20XSS",
+    "canonical_refs": {
+      "surface": "components/app/NotificationBell.tsx#rendered user data",
+      "boundary": "app/layout.tsx#React output escaping",
+      "subsystem": "components",
+      "attack_class": "CLIENT-SIDE.md#DOM-based XSS"
+    },
+    "surface": "components/app/NotificationBell.tsx#rendered user data",
+    "boundary": "app/layout.tsx#React output escaping",
+    "subsystem": "components",
+    "attack_class": "CLIENT-SIDE.md#DOM-based XSS",
+    "starting_paths": [
+      "components/app/NotificationBell.tsx",
+      "components/pkl/JournalForm.tsx",
+      "app/(auth)/login/page.tsx",
+      "proxy.ts",
+      "lib/security/csrf-client.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "CLIENT-SIDE.md#DOM-based XSS",
+      "CLIENT-SIDE.md#Core discipline",
+      "CLIENT-SIDE.md#Universal moves",
+      "CLIENT-SIDE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "recon-ui",
+    "reviewed_paths": [
+      "components/app/NotificationBell.tsx",
+      "components/pkl/JournalForm.tsx",
+      "app/(auth)/login/page.tsx",
+      "proxy.ts",
+      "lib/security/csrf.ts",
+      "lib/security/csrf-client.ts",
+      "lib/security/verify-csrf.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-ui",
+        "reviewed_paths": [
+          "components/app/NotificationBell.tsx",
+          "components/pkl/JournalForm.tsx",
+          "app/(auth)/login/page.tsx",
+          "proxy.ts",
+          "lib/security/csrf.ts",
+          "lib/security/csrf-client.ts",
+          "lib/security/verify-csrf.ts"
+        ],
+        "invariant": "User-controlled strings must be escaped by React; cross-site mutations must pass CSRF/origin checks.",
+        "method": "source",
+        "result": "Reviewed client output uses React text interpolation; no dangerouslySetInnerHTML/innerHTML sink was found; CSRF cookie/helper is limited to same-origin API mutations and Server Actions retain framework origin protection.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "components%2Fpkl%2FPengajuanUpload.tsx%23direct%20document%20upload::supabase%2Fmigrations%2F20261117090200_storage.sql%23storage_dokumen_update::supabase::ATTACK-CLASSES.md%23Resource%20and%20file%20handling",
+    "canonical_refs": {
+      "surface": "components/pkl/PengajuanUpload.tsx#direct document upload",
+      "boundary": "supabase/migrations/20261117090200_storage.sql#storage_dokumen_update",
+      "subsystem": "supabase",
+      "attack_class": "ATTACK-CLASSES.md#Resource and file handling"
+    },
+    "surface": "components/pkl/PengajuanUpload.tsx#direct document upload",
+    "boundary": "supabase/migrations/20261117090200_storage.sql#storage_dokumen_update",
+    "subsystem": "supabase",
+    "attack_class": "ATTACK-CLASSES.md#Resource and file handling",
+    "starting_paths": [
+      "components/pkl/PengajuanUpload.tsx",
+      "components/pkl/JournalForm.tsx",
+      "lib/actions/pengajuan.ts",
+      "lib/actions/jurnal.ts",
+      "supabase/migrations/20261117090100_rls.sql",
+      "supabase/migrations/20261117090200_storage.sql"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Resource and file handling",
+    "selected_companion_blocks": [
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Core discipline",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Universal moves",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "recon-upload",
+    "reviewed_paths": [
+      "components/pkl/PengajuanUpload.tsx",
+      "components/pkl/JournalForm.tsx",
+      "lib/actions/pengajuan.ts",
+      "lib/actions/jurnal.ts",
+      "lib/file-validation.ts",
+      "supabase/migrations/20261117090100_rls.sql",
+      "supabase/migrations/20261117090200_storage.sql",
+      "lib/data/admin-pengajuan.ts",
+      "app/(app)/admin/pengajuan/page.tsx"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-upload",
+        "reviewed_paths": [
+          "components/pkl/PengajuanUpload.tsx",
+          "components/pkl/JournalForm.tsx",
+          "lib/actions/pengajuan.ts",
+          "lib/actions/jurnal.ts",
+          "lib/file-validation.ts",
+          "supabase/migrations/20261117090100_rls.sql",
+          "supabase/migrations/20261117090200_storage.sql",
+          "lib/data/admin-pengajuan.ts",
+          "app/(app)/admin/pengajuan/page.tsx"
+        ],
+        "invariant": "Only server-validated, immutable, relationship-scoped uploads may be trusted as evidence.",
+        "method": "source",
+        "result": "Direct PostgREST/Storage writes can bypass Server Action file validation: document/journal insert policies check folder/membership only; storage update/delete policies permit members/owners to replace or remove objects after verification; buckets have no MIME/size limits.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "UPLOAD-EVIDENCE-001"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "lib%2Factions%2F%2A%2A%2F%2A.ts%23Server%20Action%20inputs::lib%2Fvalidators%2F%2A%2A%2F%2A.ts%23Zod%20validation::lib%2Fvalidators::ATTACK-CLASSES.md%23Injection",
+    "canonical_refs": {
+      "surface": "lib/actions/**/*.ts#Server Action inputs",
+      "boundary": "lib/validators/**/*.ts#Zod validation",
+      "subsystem": "lib/validators",
+      "attack_class": "ATTACK-CLASSES.md#Injection"
+    },
+    "surface": "lib/actions/**/*.ts#Server Action inputs",
+    "boundary": "lib/validators/**/*.ts#Zod validation",
+    "subsystem": "lib/validators",
+    "attack_class": "ATTACK-CLASSES.md#Injection",
+    "starting_paths": [
+      "lib/actions",
+      "lib/validators",
+      "lib/data"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Injection",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "recon-input",
+    "reviewed_paths": [
+      "lib/actions/auth.ts",
+      "lib/actions/pengajuan.ts",
+      "lib/actions/surat.ts",
+      "lib/actions/jurnal.ts",
+      "lib/actions/mutabaah.ts",
+      "lib/validators/auth.ts",
+      "lib/validators/pengajuan.ts",
+      "lib/validators/surat.ts",
+      "lib/validators/jurnal.ts",
+      "lib/validators/mutabaah.ts",
+      "lib/data/admin-audit.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-input",
+        "reviewed_paths": [
+          "lib/actions/auth.ts",
+          "lib/actions/pengajuan.ts",
+          "lib/actions/surat.ts",
+          "lib/actions/jurnal.ts",
+          "lib/actions/mutabaah.ts",
+          "lib/validators/auth.ts",
+          "lib/validators/pengajuan.ts",
+          "lib/validators/surat.ts",
+          "lib/validators/jurnal.ts",
+          "lib/validators/mutabaah.ts",
+          "lib/data/admin-audit.ts"
+        ],
+        "invariant": "Untrusted input must be validated and must not be concatenated into SQL, filters, commands, HTML, or filesystem paths.",
+        "method": "source",
+        "result": "Server Actions use Zod schemas; data access uses Supabase query builders with cleaned search terms; no raw SQL, command execution, or dangerouslySetInnerHTML was found in reviewed application code.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "lib%2Factions%2Fpengajuan.ts%23addAnggotaAction::supabase%2Fmigrations%2F20261117090100_rls.sql%23pengajuan_anggota%20insert%2Fdelete::lib%2Factions%2Fpengajuan.ts::ATTACK-CLASSES.md%23Business%20logic",
+    "canonical_refs": {
+      "surface": "lib/actions/pengajuan.ts#addAnggotaAction",
+      "boundary": "supabase/migrations/20261117090100_rls.sql#pengajuan_anggota insert/delete",
+      "subsystem": "lib/actions/pengajuan.ts",
+      "attack_class": "ATTACK-CLASSES.md#Business logic"
+    },
+    "surface": "lib/actions/pengajuan.ts#addAnggotaAction",
+    "boundary": "supabase/migrations/20261117090100_rls.sql#pengajuan_anggota insert/delete",
+    "subsystem": "lib/actions/pengajuan.ts",
+    "attack_class": "ATTACK-CLASSES.md#Business logic",
+    "starting_paths": [
+      "lib/actions/pengajuan.ts",
+      "supabase/migrations/20261117090100_rls.sql",
+      "supabase/migrations/20261117090000_init_schema.sql"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "recon-rls",
+    "reviewed_paths": [
+      "lib/actions/pengajuan.ts",
+      "supabase/migrations/20261117090100_rls.sql",
+      "supabase/migrations/20261117090000_init_schema.sql",
+      "lib/data/siswa-pengajuan.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-rls",
+        "reviewed_paths": [
+          "lib/actions/pengajuan.ts",
+          "supabase/migrations/20261117090100_rls.sql",
+          "supabase/migrations/20261117090000_init_schema.sql",
+          "lib/data/siswa-pengajuan.ts"
+        ],
+        "invariant": "Adding a student to a PKL group must require that student's consent or an admin action, and the target must be able to leave a draft.",
+        "method": "source",
+        "result": "addAnggotaAction lets a draft owner insert any active student by NIS with no consent, notification, group cap, or target-side removal; enforce_one_active_pengajuan then blocks the victim's own application and the chosen guru gains student-level read access.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "AUTHZ-ENROLL-001"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "lib%2Factions%2Fprofile.ts%23changePasswordAction::supabase%2Fmigrations%2F20261117090100_rls.sql%23current_guru_id%20and%20can_view_siswa::lib%2Factions%2Fprofile.ts::DATA-ISOLATION-AND-LIFECYCLE.md%23Stale%20authorization%20and%20derived%20copy%20use",
+    "canonical_refs": {
+      "surface": "lib/actions/profile.ts#changePasswordAction",
+      "boundary": "supabase/migrations/20261117090100_rls.sql#current_guru_id and can_view_siswa",
+      "subsystem": "lib/actions/profile.ts",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Stale authorization and derived copy use"
+    },
+    "surface": "lib/actions/profile.ts#changePasswordAction",
+    "boundary": "supabase/migrations/20261117090100_rls.sql#current_guru_id and can_view_siswa",
+    "subsystem": "lib/actions/profile.ts",
+    "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Stale authorization and derived copy use",
+    "starting_paths": [
+      "lib/actions/profile.ts",
+      "lib/actions/account.ts",
+      "lib/actions/password-reset.ts",
+      "lib/actions/siswa.ts",
+      "supabase/migrations/20261117090100_rls.sql"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Stale authorization and derived copy use",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "recon-auth",
+    "reviewed_paths": [
+      "lib/actions/profile.ts",
+      "lib/actions/account.ts",
+      "lib/actions/password-reset.ts",
+      "lib/actions/siswa.ts",
+      "supabase/migrations/20261117090100_rls.sql"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-auth",
+        "reviewed_paths": [
+          "lib/actions/profile.ts",
+          "lib/actions/account.ts",
+          "lib/actions/password-reset.ts",
+          "lib/actions/siswa.ts",
+          "supabase/migrations/20261117090100_rls.sql"
+        ],
+        "invariant": "Password changes and account deactivation must invalidate old sessions and all authorization helpers must reject inactive principals.",
+        "method": "source",
+        "result": "Password updates and admin deactivation do not revoke Supabase sessions; current_guru_id and can_view_siswa do not check pengguna.aktif, so stale or deactivated sessions may retain RLS read access.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "AUTH-LIFECYCLE-001"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "lib%2Factions%2Fverifikasi.ts%23guru%20journal%20verification::lib%2Factions%2Fverifikasi.ts%23application.guru_pembimbing_id%20check::lib%2Factions::ATTACK-CLASSES.md%23Access%20control",
+    "canonical_refs": {
+      "surface": "lib/actions/verifikasi.ts#guru journal verification",
+      "boundary": "lib/actions/verifikasi.ts#application.guru_pembimbing_id check",
+      "subsystem": "lib/actions",
+      "attack_class": "ATTACK-CLASSES.md#Access control"
+    },
+    "surface": "lib/actions/verifikasi.ts#guru journal verification",
+    "boundary": "lib/actions/verifikasi.ts#application.guru_pembimbing_id check",
+    "subsystem": "lib/actions",
+    "attack_class": "ATTACK-CLASSES.md#Access control",
+    "starting_paths": [
+      "lib/actions/verifikasi.ts",
+      "lib/actions/instruktur-verifikasi.ts",
+      "lib/actions/jurnal.ts",
+      "lib/actions/pengajuan.ts",
+      "lib/actions/admin-guard.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Access control",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "recon-rls",
+    "reviewed_paths": [
+      "lib/actions/verifikasi.ts",
+      "lib/actions/instruktur-verifikasi.ts",
+      "lib/actions/jurnal.ts",
+      "lib/actions/pengajuan.ts",
+      "lib/actions/admin-guard.ts",
+      "lib/actions/account.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-rls",
+        "reviewed_paths": [
+          "lib/actions/verifikasi.ts",
+          "lib/actions/instruktur-verifikasi.ts",
+          "lib/actions/jurnal.ts",
+          "lib/actions/pengajuan.ts",
+          "lib/actions/admin-guard.ts",
+          "lib/actions/account.ts"
+        ],
+        "invariant": "A caller must not mutate another principal's record by supplying its ID.",
+        "method": "source",
+        "result": "Guru verification checks the journal's application guru_pembimbing_id; instruktur verification checks active company assignments; student writes use the caller-scoped client and current_siswa_id RLS; admin mutations call assertAdminAction.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "lib%2Fsupabase%2Fadmin.ts%23service-role%20client::lib%2Fsupabase%2Fadmin.ts%23server-only::lib%2Fsupabase::ATTACK-CLASSES.md%23Cryptography%20and%20secrets",
+    "canonical_refs": {
+      "surface": "lib/supabase/admin.ts#service-role client",
+      "boundary": "lib/supabase/admin.ts#server-only",
+      "subsystem": "lib/supabase",
+      "attack_class": "ATTACK-CLASSES.md#Cryptography and secrets"
+    },
+    "surface": "lib/supabase/admin.ts#service-role client",
+    "boundary": "lib/supabase/admin.ts#server-only",
+    "subsystem": "lib/supabase",
+    "attack_class": "ATTACK-CLASSES.md#Cryptography and secrets",
+    "starting_paths": [
+      "lib/supabase/admin.ts",
+      ".gitignore",
+      "proxy.ts",
+      "next.config.ts",
+      "scripts/seed-demo.mjs"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Cryptography and secrets",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "recon-secrets",
+    "reviewed_paths": [
+      "lib/supabase/admin.ts",
+      ".gitignore",
+      "proxy.ts",
+      "next.config.ts",
+      "scripts/seed-demo.mjs",
+      "scripts/import-guru-pegawai.mjs"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-secrets",
+        "reviewed_paths": [
+          "lib/supabase/admin.ts",
+          ".gitignore",
+          "proxy.ts",
+          "next.config.ts",
+          "scripts/seed-demo.mjs",
+          "scripts/import-guru-pegawai.mjs"
+        ],
+        "invariant": "Service-role and secret values must remain server-only and must not be committed or exposed to the browser.",
+        "method": "source",
+        "result": "admin.ts imports server-only and reads SUPABASE_SERVICE_ROLE_KEY from the server environment; .env files are gitignored; no secret value was found in tracked source; Next public values are anon URL/key only.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "proxy.ts%23Supabase%20auth%20cookie%20attributes::lib%2Fsupabase%2Fserver.ts%23createClient::lib%2Fsupabase::WEB-PROTOCOL-AND-AUTH.md%23Cookie%20scope%20and%20transport",
+    "canonical_refs": {
+      "surface": "proxy.ts#Supabase auth cookie attributes",
+      "boundary": "lib/supabase/server.ts#createClient",
+      "subsystem": "lib/supabase",
+      "attack_class": "WEB-PROTOCOL-AND-AUTH.md#Cookie scope and transport"
+    },
+    "surface": "proxy.ts#Supabase auth cookie attributes",
+    "boundary": "lib/supabase/server.ts#createClient",
+    "subsystem": "lib/supabase",
+    "attack_class": "WEB-PROTOCOL-AND-AUTH.md#Cookie scope and transport",
+    "starting_paths": [
+      "proxy.ts",
+      "lib/supabase/server.ts",
+      "next.config.ts",
+      "node_modules/@supabase/ssr/dist/module/utils/constants.js"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "WEB-PROTOCOL-AND-AUTH.md#Cookie scope and transport",
+      "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+      "WEB-PROTOCOL-AND-AUTH.md#Universal moves",
+      "WEB-PROTOCOL-AND-AUTH.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "recon-session",
+    "reviewed_paths": [
+      "proxy.ts",
+      "lib/supabase/server.ts",
+      "next.config.ts",
+      "node_modules/@supabase/ssr/dist/module/utils/constants.js"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-session",
+        "reviewed_paths": [
+          "proxy.ts",
+          "lib/supabase/server.ts",
+          "next.config.ts",
+          "node_modules/@supabase/ssr/dist/module/utils/constants.js"
+        ],
+        "invariant": "Session-bearing cookies must use Secure transport and must not be exposed to script unless the architecture explicitly requires and contains that exposure.",
+        "method": "source",
+        "result": "Repo passes no cookieOptions; @supabase/ssr defaults have no Secure and set HttpOnly:false; next.config adds nosniff/XFO/Referrer-Policy but no HSTS/CSP. Runtime headers and HTTPS enforcement are deployment facts.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "AUTH-SESSION-001"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "proxy.ts%23Supabase%20session%20refresh::lib%2Fsupabase%2Fserver.ts%23createClient::lib%2Fsupabase::WEB-PROTOCOL-AND-AUTH.md%23Cookie%20scope%20and%20transport",
+    "canonical_refs": {
+      "surface": "proxy.ts#Supabase session refresh",
+      "boundary": "lib/supabase/server.ts#createClient",
+      "subsystem": "lib/supabase",
+      "attack_class": "WEB-PROTOCOL-AND-AUTH.md#Cookie scope and transport"
+    },
+    "surface": "proxy.ts#Supabase session refresh",
+    "boundary": "lib/supabase/server.ts#createClient",
+    "subsystem": "lib/supabase",
+    "attack_class": "WEB-PROTOCOL-AND-AUTH.md#Cookie scope and transport",
+    "starting_paths": [
+      "proxy.ts",
+      "lib/supabase/server.ts",
+      "lib/supabase/client.ts",
+      "lib/auth.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "WEB-PROTOCOL-AND-AUTH.md#Cookie scope and transport",
+      "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+      "WEB-PROTOCOL-AND-AUTH.md#Universal moves",
+      "WEB-PROTOCOL-AND-AUTH.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "recon-session",
+    "reviewed_paths": [
+      "proxy.ts",
+      "lib/supabase/server.ts",
+      "lib/supabase/client.ts",
+      "lib/auth.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-session",
+        "reviewed_paths": [
+          "proxy.ts",
+          "lib/supabase/server.ts",
+          "lib/supabase/client.ts",
+          "lib/auth.ts"
+        ],
+        "invariant": "Session cookies must be refreshed by the trusted server path and role checks must not rely on client state.",
+        "method": "source",
+        "result": "Proxy refreshes Supabase cookies on matching page requests; server layouts, pages, actions, and API handlers use requireProfile/requireRole or getUser plus profile checks.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "supabase%2Fmigrations%2F20261117090000_init_schema.sql%23handle_new_user::supabase%2Fmigrations%2F20261117090000_init_schema.sql%23handle_new_user::supabase::WEB-PROTOCOL-AND-AUTH.md%23Account%20linking%20and%20identity%20collision",
+    "canonical_refs": {
+      "surface": "supabase/migrations/20261117090000_init_schema.sql#handle_new_user",
+      "boundary": "supabase/migrations/20261117090000_init_schema.sql#handle_new_user",
+      "subsystem": "supabase",
+      "attack_class": "WEB-PROTOCOL-AND-AUTH.md#Account linking and identity collision"
+    },
+    "surface": "supabase/migrations/20261117090000_init_schema.sql#handle_new_user",
+    "boundary": "supabase/migrations/20261117090000_init_schema.sql#handle_new_user",
+    "subsystem": "supabase",
+    "attack_class": "WEB-PROTOCOL-AND-AUTH.md#Account linking and identity collision",
+    "starting_paths": [
+      "supabase/migrations/20261117090000_init_schema.sql",
+      "README.md",
+      "scripts/seed-demo.mjs"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "WEB-PROTOCOL-AND-AUTH.md#Account linking and identity collision",
+      "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+      "WEB-PROTOCOL-AND-AUTH.md#Universal moves",
+      "WEB-PROTOCOL-AND-AUTH.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "recon-auth",
+    "reviewed_paths": [
+      "supabase/migrations/20261117090000_init_schema.sql",
+      "README.md",
+      "scripts/seed-demo.mjs",
+      "lib/actions/password-reset.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-auth",
+        "reviewed_paths": [
+          "supabase/migrations/20261117090000_init_schema.sql",
+          "README.md",
+          "scripts/seed-demo.mjs",
+          "lib/actions/password-reset.ts"
+        ],
+        "invariant": "Public account creation must be explicitly disabled or gated by an invitation/allowlist; demo credentials must not exist in production.",
+        "method": "source",
+        "result": "handle_new_user creates an active pengguna with default role siswa for any new auth.users row; no invitation/allowlist check exists. Demo admin credentials and seed script are tracked; live Supabase signup/demo state is not visible.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "AUTH-SIGNUP-001"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "supabase%2Fmigrations%2F20261117090100_rls.sql%23RLS%20policies::supabase%2Fmigrations%2F20261117090100_rls.sql%23can_view_siswa%20and%20role%20helpers::supabase::DATA-ISOLATION-AND-LIFECYCLE.md%23Missing%20tenant%20or%20owner%20enforcement",
+    "canonical_refs": {
+      "surface": "supabase/migrations/20261117090100_rls.sql#RLS policies",
+      "boundary": "supabase/migrations/20261117090100_rls.sql#can_view_siswa and role helpers",
+      "subsystem": "supabase",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Missing tenant or owner enforcement"
+    },
+    "surface": "supabase/migrations/20261117090100_rls.sql#RLS policies",
+    "boundary": "supabase/migrations/20261117090100_rls.sql#can_view_siswa and role helpers",
+    "subsystem": "supabase",
+    "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Missing tenant or owner enforcement",
+    "starting_paths": [
+      "supabase/migrations/20261117090100_rls.sql",
+      "supabase/migrations/20261118090000_rls_perf.sql",
+      "supabase/migrations/20261118090100_lint_fix.sql",
+      "supabase/migrations/20261118090200_function_grants.sql"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Missing tenant or owner enforcement",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "recon-rls",
+    "reviewed_paths": [
+      "supabase/migrations/20261117090100_rls.sql",
+      "supabase/migrations/20261118090000_rls_perf.sql",
+      "supabase/migrations/20261118090100_lint_fix.sql",
+      "supabase/migrations/20261118090200_function_grants.sql"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-rls",
+        "reviewed_paths": [
+          "supabase/migrations/20261117090100_rls.sql",
+          "supabase/migrations/20261118090000_rls_perf.sql",
+          "supabase/migrations/20261118090100_lint_fix.sql",
+          "supabase/migrations/20261118090200_function_grants.sql"
+        ],
+        "invariant": "Object reads/writes must be scoped to the caller's own student, assigned student/company, linked child, or admin role.",
+        "method": "source",
+        "result": "RLS helper functions and policies constrain siswa, pengajuan, anggota, surat, dokumen, jurnal, verifikasi, tugas, mutabaah, penilaian, and notifikasi; no source-visible cross-role object bypass was found in this path.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "supabase%2Fmigrations%2F20261117090100_rls.sql%23can_view_siswa::supabase%2Fmigrations%2F20261117090100_rls.sql%23can_verify_jurnal::supabase::DATA-ISOLATION-AND-LIFECYCLE.md%23Missing%20tenant%20or%20owner%20enforcement",
+    "canonical_refs": {
+      "surface": "supabase/migrations/20261117090100_rls.sql#can_view_siswa",
+      "boundary": "supabase/migrations/20261117090100_rls.sql#can_verify_jurnal",
+      "subsystem": "supabase",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Missing tenant or owner enforcement"
+    },
+    "surface": "supabase/migrations/20261117090100_rls.sql#can_view_siswa",
+    "boundary": "supabase/migrations/20261117090100_rls.sql#can_verify_jurnal",
+    "subsystem": "supabase",
+    "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Missing tenant or owner enforcement",
+    "starting_paths": [
+      "supabase/migrations/20261117090100_rls.sql",
+      "lib/actions/verifikasi.ts",
+      "lib/actions/instruktur-verifikasi.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Missing tenant or owner enforcement",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "recon-api",
+    "reviewed_paths": [
+      "supabase/migrations/20261117090100_rls.sql",
+      "lib/actions/verifikasi.ts",
+      "lib/actions/instruktur-verifikasi.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-api",
+        "reviewed_paths": [
+          "supabase/migrations/20261117090100_rls.sql",
+          "lib/actions/verifikasi.ts",
+          "lib/actions/instruktur-verifikasi.ts"
+        ],
+        "invariant": "Guru/instruktur access must be scoped to the specific pengajuan, not merely any placement of the student.",
+        "method": "source",
+        "result": "can_view_siswa/can_verify_jurnal use student-level membership; journal select and verification policies do not bind jurnal.pengajuan_id to the assigned application. UI actions re-check the application, but direct REST does not.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "AUTHZ-PLACEMENT-001"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "supabase%2Fmigrations%2F20261117090100_rls.sql%23guru%20and%20perusahaan%20select::supabase%2Fmigrations%2F20261117090100_rls.sql%23column%20grants::supabase::DATA-ISOLATION-AND-LIFECYCLE.md%23Missing%20tenant%20or%20owner%20enforcement",
+    "canonical_refs": {
+      "surface": "supabase/migrations/20261117090100_rls.sql#guru and perusahaan select",
+      "boundary": "supabase/migrations/20261117090100_rls.sql#column grants",
+      "subsystem": "supabase",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Missing tenant or owner enforcement"
+    },
+    "surface": "supabase/migrations/20261117090100_rls.sql#guru and perusahaan select",
+    "boundary": "supabase/migrations/20261117090100_rls.sql#column grants",
+    "subsystem": "supabase",
+    "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Missing tenant or owner enforcement",
+    "starting_paths": [
+      "supabase/migrations/20261117090100_rls.sql",
+      "supabase/migrations/20261117090000_init_schema.sql"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Missing tenant or owner enforcement",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "recon-rls",
+    "reviewed_paths": [
+      "supabase/migrations/20261117090100_rls.sql",
+      "supabase/migrations/20261117090000_init_schema.sql"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-rls",
+        "reviewed_paths": [
+          "supabase/migrations/20261117090100_rls.sql",
+          "supabase/migrations/20261117090000_init_schema.sql"
+        ],
+        "invariant": "Master data readable by every authenticated role must expose only fields needed for that role's task.",
+        "method": "source",
+        "result": "guru/instruktur/perusahaan policies use using(true) for authenticated users and column grants do not revoke broad columns; guru NIP/NUPTK and instructor/company contact fields are readable by any authenticated user through Supabase REST.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "AUTHZ-MASTER-001"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "supabase%2Fmigrations%2F20261117090200_storage.sql%23bucket%20configuration::supabase%2Fmigrations%2F20261117090200_storage.sql%23storage_jurnal_insert::supabase::ATTACK-CLASSES.md%23Resource%20and%20file%20handling",
+    "canonical_refs": {
+      "surface": "supabase/migrations/20261117090200_storage.sql#bucket configuration",
+      "boundary": "supabase/migrations/20261117090200_storage.sql#storage_jurnal_insert",
+      "subsystem": "supabase",
+      "attack_class": "ATTACK-CLASSES.md#Resource and file handling"
+    },
+    "surface": "supabase/migrations/20261117090200_storage.sql#bucket configuration",
+    "boundary": "supabase/migrations/20261117090200_storage.sql#storage_jurnal_insert",
+    "subsystem": "supabase",
+    "attack_class": "ATTACK-CLASSES.md#Resource and file handling",
+    "starting_paths": [
+      "supabase/migrations/20261117090200_storage.sql",
+      "lib/data/admin-jurnal.ts",
+      "app/(app)/admin/jurnal/page.tsx"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Resource and file handling",
+    "selected_companion_blocks": [
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Core discipline",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Universal moves",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "recon-upload",
+    "reviewed_paths": [
+      "supabase/migrations/20261117090200_storage.sql",
+      "lib/data/admin-jurnal.ts",
+      "app/(app)/admin/jurnal/page.tsx",
+      "lib/file-validation.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-upload",
+        "reviewed_paths": [
+          "supabase/migrations/20261117090200_storage.sql",
+          "lib/data/admin-jurnal.ts",
+          "app/(app)/admin/jurnal/page.tsx",
+          "lib/file-validation.ts"
+        ],
+        "invariant": "Private buckets must enforce size/MIME limits and serve only validated object representations.",
+        "method": "source",
+        "result": "Bucket creation omits allowed_mime_types and file_size_limit; this configuration gap is recorded as evidence within UPLOAD-EVIDENCE-001 rather than as a separate finding. Runtime content-type execution remains deployment-dependent.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "supabase%2Fmigrations%2F20261117090200_storage.sql%23storage%20buckets::supabase%2Fmigrations%2F20261117090200_storage.sql%23storage_jurnal_read::supabase::DATA-ISOLATION-AND-LIFECYCLE.md%23Blob%20and%20signed-reference%20overreach",
+    "canonical_refs": {
+      "surface": "supabase/migrations/20261117090200_storage.sql#storage buckets",
+      "boundary": "supabase/migrations/20261117090200_storage.sql#storage_jurnal_read",
+      "subsystem": "supabase",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Blob and signed-reference overreach"
+    },
+    "surface": "supabase/migrations/20261117090200_storage.sql#storage buckets",
+    "boundary": "supabase/migrations/20261117090200_storage.sql#storage_jurnal_read",
+    "subsystem": "supabase",
+    "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Blob and signed-reference overreach",
+    "starting_paths": [
+      "supabase/migrations/20261117090200_storage.sql",
+      "lib/file-validation.ts",
+      "lib/data/admin-jurnal.ts",
+      "app/api/surat/[id]/pdf/route.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Blob and signed-reference overreach",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "recon-storage",
+    "reviewed_paths": [
+      "supabase/migrations/20261117090200_storage.sql",
+      "lib/file-validation.ts",
+      "lib/data/admin-jurnal.ts",
+      "app/api/surat/[id]/pdf/route.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "recon-storage",
+        "reviewed_paths": [
+          "supabase/migrations/20261117090200_storage.sql",
+          "lib/file-validation.ts",
+          "lib/data/admin-jurnal.ts",
+          "app/api/surat/[id]/pdf/route.ts"
+        ],
+        "invariant": "Private object buckets must be readable only through relationship-scoped policies or server-authorized signed URLs.",
+        "method": "source",
+        "result": "Buckets surat/dokumen/jurnal/tugas/sertifikat are private; read policies use can_view_pengajuan/can_view_siswa; signed URLs are generated server-side with one-hour expiry; sekolah assets are intentionally public.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  }
+]

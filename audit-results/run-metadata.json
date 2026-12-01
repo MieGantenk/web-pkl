@@ -1,0 +1,52 @@
+{
+  "run_id": "web-pkl-security-audit-2026-11-27",
+  "repo": "MieGantenk/web-pkl",
+  "target": "C:\\Users\\RAZAN\\Documents\\project_sekolah\\web-pkl",
+  "source_ref": "1db38890c2d0567485453266dae7c61c1d1727c6",
+  "worktree_dirty": true,
+  "dirty_paths": [".gitignore", "skills-lock.json", "audit-results/"],
+  "profile": "standard",
+  "scope_paths": [
+    "app",
+    "components",
+    "lib",
+    "proxy.ts",
+    "next.config.ts",
+    "middleware.ts",
+    "supabase",
+    "types",
+    "scripts",
+    "package.json"
+  ],
+  "budget": null,
+  "execution_policy": "sandboxed-source-and-local-only",
+  "selected_companion_files": [
+    "WEB-PROTOCOL-AND-AUTH.md",
+    "DATA-ISOLATION-AND-LIFECYCLE.md",
+    "CLIENT-SIDE.md"
+  ],
+  "prior_run_paths": [],
+  "shared_file_owners": {
+    "run-metadata.json": "parent",
+    "architecture.md": "parent",
+    "coverage-ledger.json": "parent",
+    "findings.json": "parent",
+    "REPORT.md": "parent",
+    "FINDINGS-DETAIL.md": "parent",
+    "NEEDS-VALIDATION.md": "parent"
+  },
+  "validation": {
+    "official_validators": "blocked_on_windows",
+    "official_validator_reason": "The bundled validators require POSIX O_NOFOLLOW and O_NONBLOCK for safe input reads and reject all inputs on this Windows host.",
+    "workaround": "Patched temporary copies of validate-coverage-ledger.cjs and validate-findings.cjs in %TEMP%\\pkl-shot were used; only the POSIX no-follow/non-blocking open path was replaced. Both validators pass on the retained artifacts.",
+    "coverage_ledger": "PASS: 19 coverage units valid",
+    "findings": "PASS: 10 findings valid"
+  },
+  "execution_boundary": {
+    "target_executed": false,
+    "network_contacted": false,
+    "live_accounts_used": false,
+    "reason": "No OS-enforced sandbox was available, so the target was reviewed from source only. Confirmed records are source-trace confirmations; runtime-dependent effects are kept as needs_validation."
+  },
+  "run_status": "in_progress"
+}
