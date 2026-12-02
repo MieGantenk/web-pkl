@@ -165,6 +165,7 @@ export async function reviewPengajuanAction(
     .from("pengajuan_pkl")
     .update({
       status: nextStatus,
+      guru_pembimbing_id: null,
       alasan_penolakan:
         data.action === "tolak" ? catatan : null,
       diverifikasi_oleh: adminId,
