@@ -121,14 +121,12 @@ export default async function SiswaPengajuanPage() {
     perusahaan_nama: "",
     perusahaan_alamat: "",
     periode_id: data.options.periode[0]?.id ?? "",
-    guru_pembimbing_id: "",
   };
   const editDefaults = {
     perusahaan_id: pengajuan?.perusahaan?.id ?? "",
     perusahaan_nama: "",
     perusahaan_alamat: "",
     periode_id: pengajuan?.periode?.id ?? "",
-    guru_pembimbing_id: pengajuan?.guruPembimbing?.id ?? "",
   };
 
   return (
@@ -357,7 +355,8 @@ export default async function SiswaPengajuanPage() {
                   Guru pembimbing
                 </dt>
                 <dd className="mt-0.5 text-sm text-ink">
-                  {pengajuan.guruPembimbing?.nama ?? "Belum dipilih"}
+                  {pengajuan.guruPembimbing?.nama ??
+                    "Akan ditetapkan admin sekolah"}
                 </dd>
                 {pengajuan.guruPembimbing?.jabatan ? (
                   <dd className="mt-0.5 text-[13px] leading-[18px] text-muted">

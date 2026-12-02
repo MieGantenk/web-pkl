@@ -79,7 +79,6 @@ export type PengajuanOptions = {
     tanggal_mulai: string;
     tanggal_selesai: string;
   }>;
-  guru: Array<{ id: string; nama: string; jabatan: string | null }>;
 };
 
 export type SiswaPengajuanData = {
@@ -96,7 +95,7 @@ export type SiswaPengajuanData = {
 async function getOptions(
   supabase: Awaited<ReturnType<typeof createClient>>,
 ): Promise<PengajuanOptions> {
-  const [perusahaanRes, periodeRes, guruRes] = await Promise.all([
+  const [perusahaanRes, periodeRes] = await Promise.all([
     supabase
       .from("perusahaan")
       .select("id, nama, kota")
@@ -107,27 +106,15 @@ async function getOptions(
       .select("id, nama, tahun_ajaran, tanggal_mulai, tanggal_selesai")
       .eq("aktif", true)
       .order("tanggal_mulai", { ascending: false }),
-    supabase
-      .from("guru")
-      .select("id, jabatan, pengguna:pengguna_id(nama_lengkap, aktif)")
-      .order("created_at", { ascending: true }),
   ]);
 
-  if (perusahaanRes.error || periodeRes.error || guruRes.error) {
+  if (perusahaanRes.error || periodeRes.error) {
     throw new Error("Gagal memuat pilihan pengajuan.");
   }
 
   return {
     perusahaan: perusahaanRes.data ?? [],
     periode: periodeRes.data ?? [],
-    guru: (guruRes.data ?? [])
-      .filter((guru) => guru.pengguna?.aktif)
-      .map((guru) => ({
-        id: guru.id,
-        nama: guru.pengguna?.nama_lengkap ?? "Guru",
-        jabatan: guru.jabatan,
-      }))
-      .sort((a, b) => a.nama.localeCompare(b.nama)),
   };
 }
 

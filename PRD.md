@@ -278,7 +278,7 @@ Keterangan: F = full, C = create/update, R = read, V = verify, self = data sendi
 
 | ID | Requirement | Acceptance |
 |---|---|---|
-| PJL-01 | Siswa membuat pengajuan + anggota kelompok + guru pembimbing | Minimal 1 siswa; ketua otomatis; guru pembimbing tersimpan di pengajuan |
+| PJL-01 | Siswa membuat pengajuan + anggota kelompok; admin menetapkan guru pembimbing | Minimal 1 siswa; ketua otomatis; siswa tidak memilih guru; admin menetapkan guru pada penempatan |
 | PJL-02 | Sistem menerbitkan surat izin orang tua | PDF bernomor, berkop, ada akreditasi |
 | PJL-03 | Siswa upload scan izin bertanda tangan | JPG/PDF, maks 5 MB, preview muncul |
 | PJL-04 | Admin verifikasi izin | Status berubah; catatan revisi tersimpan |
