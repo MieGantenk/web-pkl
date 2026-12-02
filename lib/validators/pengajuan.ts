@@ -19,9 +19,6 @@ export const pengajuanFormSchema = z
     periode_id: z
       .string()
       .regex(postgresUuidPattern, "Pilih periode PKL terlebih dahulu."),
-    guru_pembimbing_id: z
-      .string()
-      .regex(postgresUuidPattern, "Pilih guru pembimbing terlebih dahulu."),
   })
   .superRefine((data, ctx) => {
     if (data.perusahaan_id === "baru") {
@@ -42,6 +39,24 @@ export const pengajuanFormSchema = z
       }
 
       return;
+    }
+
+    if (data.perusahaan_nama || data.perusahaan_alamat) {
+      if (data.perusahaan_nama.length < 2) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["perusahaan_nama"],
+          message: "Nama perusahaan wajib diisi.",
+        });
+      }
+
+      if (data.perusahaan_alamat.length < 5) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["perusahaan_alamat"],
+          message: "Alamat perusahaan wajib diisi.",
+        });
+      }
     }
 
     if (!postgresUuidPattern.test(data.perusahaan_id)) {

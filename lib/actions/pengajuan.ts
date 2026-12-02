@@ -110,17 +110,23 @@ async function hasActiveApplication(
 }
 
 async function resolvePerusahaan(
-  supabase: Awaited<ReturnType<typeof createClient>>,
   penggunaId: string,
   data: PengajuanFormInput,
+  existingPerusahaanId?: string,
 ): Promise<
   | { ok: false; message: string; fieldErrors?: Record<string, string> }
-  | { ok: true; id: string }
+  | {
+      ok: true;
+      id: string;
+      isNew: boolean;
+      update?: { nama: string; alamat: string };
+    }
 > {
   if (data.perusahaan_id !== "baru") {
-    const { data: company, error } = await supabase
+    const admin = createAdminClient();
+    const { data: company, error } = await admin
       .from("perusahaan")
-      .select("id, aktif")
+      .select("id, nama, alamat, aktif")
       .eq("id", data.perusahaan_id)
       .maybeSingle();
 
@@ -131,7 +137,7 @@ async function resolvePerusahaan(
       };
     }
 
-    if (!company || !company.aktif) {
+    if (!company) {
       return {
         ok: false,
         message: "Periksa kembali data pengajuan.",
@@ -141,7 +147,44 @@ async function resolvePerusahaan(
       };
     }
 
-    return { ok: true, id: company.id };
+    if (!company.aktif) {
+      if (company.id !== existingPerusahaanId) {
+        return {
+          ok: false,
+          message: "Periksa kembali data pengajuan.",
+          fieldErrors: {
+            perusahaan_id: "Perusahaan tidak aktif atau tidak ditemukan.",
+          },
+        };
+      }
+
+      const nama = data.perusahaan_nama.trim();
+      const alamat = data.perusahaan_alamat.trim();
+
+      if (nama.length < 2 || alamat.length < 5) {
+        return {
+          ok: false,
+          message: "Periksa kembali data perusahaan.",
+          fieldErrors: {
+            ...(nama.length < 2
+              ? { perusahaan_nama: "Nama perusahaan wajib diisi." }
+              : {}),
+            ...(alamat.length < 5
+              ? { perusahaan_alamat: "Alamat perusahaan wajib diisi." }
+              : {}),
+          },
+        };
+      }
+
+      return {
+        ok: true,
+        id: company.id,
+        isNew: true,
+        update: { nama, alamat },
+      };
+    }
+
+    return { ok: true, id: company.id, isNew: false };
   }
 
   const nama = data.perusahaan_nama.trim();
@@ -188,12 +231,12 @@ async function resolvePerusahaan(
       };
     }
 
-    return { ok: true, id: existing.id };
+    return { ok: true, id: existing.id, isNew: false };
   }
 
   const { data: created, error: insertError } = await admin
     .from("perusahaan")
-    .insert({ nama, alamat, aktif: true })
+    .insert({ nama, alamat, aktif: false })
     .select("id")
     .single();
 
@@ -216,37 +259,7 @@ async function resolvePerusahaan(
     // Audit log tidak boleh menggagalkan pengajuan.
   }
 
-  return { ok: true, id: created.id };
-}
-
-async function resolveGuruPembimbing(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  guruId: string,
-): Promise<
-  | { ok: false; message: string; fieldErrors?: Record<string, string> }
-  | { ok: true; id: string }
-> {
-  const { data: guru, error } = await supabase
-    .from("guru")
-    .select("id, pengguna:pengguna_id(aktif)")
-    .eq("id", guruId)
-    .maybeSingle();
-
-  if (error) {
-    return { ok: false, message: "Guru pembimbing belum dapat diperiksa." };
-  }
-
-  if (!guru || !guru.pengguna?.aktif) {
-    return {
-      ok: false,
-      message: "Periksa kembali guru pembimbing.",
-      fieldErrors: {
-        guru_pembimbing_id: "Guru pembimbing tidak ditemukan atau nonaktif.",
-      },
-    };
-  }
-
-  return { ok: true, id: guru.id };
+  return { ok: true, id: created.id, isNew: true };
 }
 
 async function getActiveOptions(
@@ -254,6 +267,7 @@ async function getActiveOptions(
   perusahaanId: string,
   periodeId: string,
   siswaId: string,
+  allowInactiveCompany: boolean,
 ): Promise<
   | { ok: false; message: string; fieldErrors?: Record<string, string> }
   | {
@@ -267,7 +281,7 @@ async function getActiveOptions(
     }
 > {
   const [perusahaanResult, periodeResult, siswaResult] = await Promise.all([
-    supabase
+    createAdminClient()
       .from("perusahaan")
       .select("id, aktif")
       .eq("id", perusahaanId)
@@ -291,7 +305,10 @@ async function getActiveOptions(
     };
   }
 
-  if (!perusahaanResult.data || !perusahaanResult.data.aktif) {
+  if (
+    !perusahaanResult.data ||
+    (!perusahaanResult.data.aktif && !allowInactiveCompany)
+  ) {
     return {
       ok: false,
       message: "Periksa kembali data pengajuan.",
@@ -362,7 +379,6 @@ export async function createPengajuanAction(
   }
 
   const perusahaan = await resolvePerusahaan(
-    session.supabase,
     session.profileId,
     data,
   );
@@ -375,24 +391,12 @@ export async function createPengajuanAction(
     };
   }
 
-  const guru = await resolveGuruPembimbing(
-    session.supabase,
-    data.guru_pembimbing_id,
-  );
-
-  if (!guru.ok) {
-    return {
-      ok: false,
-      message: guru.message,
-      fieldErrors: guru.fieldErrors,
-    };
-  }
-
   const options = await getActiveOptions(
     session.supabase,
     perusahaan.id,
     data.periode_id,
     session.siswaId,
+    perusahaan.isNew,
   );
 
   if (!options.ok) {
@@ -408,7 +412,6 @@ export async function createPengajuanAction(
     .insert({
       perusahaan_id: perusahaan.id,
       periode_id: data.periode_id,
-      guru_pembimbing_id: guru.id,
       dibuat_oleh: session.profileId,
       status: "draft",
       tanggal_mulai: options.periode.tanggal_mulai,
@@ -462,7 +465,7 @@ export async function updatePengajuanDraftAction(
 
   const { data: current, error } = await session.supabase
     .from("pengajuan_pkl")
-    .select("id, status, dibuat_oleh, periode_id")
+    .select("id, status, dibuat_oleh, periode_id, perusahaan_id")
     .eq("id", parsedId.data)
     .maybeSingle();
 
@@ -476,9 +479,9 @@ export async function updatePengajuanDraftAction(
 
   const data: PengajuanFormInput = parsed.data;
   const perusahaan = await resolvePerusahaan(
-    session.supabase,
     session.profileId,
     data,
+    current.perusahaan_id,
   );
 
   if (!perusahaan.ok) {
@@ -489,24 +492,12 @@ export async function updatePengajuanDraftAction(
     };
   }
 
-  const guru = await resolveGuruPembimbing(
-    session.supabase,
-    data.guru_pembimbing_id,
-  );
-
-  if (!guru.ok) {
-    return {
-      ok: false,
-      message: guru.message,
-      fieldErrors: guru.fieldErrors,
-    };
-  }
-
   const options = await getActiveOptions(
     session.supabase,
     perusahaan.id,
     data.periode_id,
     session.siswaId,
+    perusahaan.isNew,
   );
 
   if (!options.ok) {
@@ -517,12 +508,29 @@ export async function updatePengajuanDraftAction(
     };
   }
 
+  if (perusahaan.update) {
+    const { data: updatedCompany, error: companyUpdateError } =
+      await createAdminClient()
+        .from("perusahaan")
+        .update(perusahaan.update)
+        .eq("id", perusahaan.id)
+        .eq("aktif", false)
+        .select("id")
+        .maybeSingle();
+
+    if (companyUpdateError || !updatedCompany) {
+      return {
+        ok: false,
+        message: "Data perusahaan belum dapat diperbarui. Coba lagi.",
+      };
+    }
+  }
+
   const result = await createAdminClient()
     .from("pengajuan_pkl")
     .update({
       perusahaan_id: perusahaan.id,
       periode_id: data.periode_id,
-      guru_pembimbing_id: guru.id,
       tanggal_mulai: options.periode.tanggal_mulai,
       tanggal_selesai: options.periode.tanggal_selesai,
     })
@@ -552,7 +560,7 @@ export async function submitPengajuanAction(
 
   const { data: current, error } = await session.supabase
     .from("pengajuan_pkl")
-    .select("id, status, dibuat_oleh, guru_pembimbing_id, periode_id")
+    .select("id, status, dibuat_oleh, periode_id")
     .eq("id", parsedId.data)
     .maybeSingle();
 
@@ -588,16 +596,6 @@ export async function submitPengajuanAction(
     return {
       ok: false,
       message: "Periode pada draft tidak lagi aktif atau tidak sesuai penetapan Anda.",
-    };
-  }
-
-  if (!current.guru_pembimbing_id) {
-    return {
-      ok: false,
-      message: "Pilih guru pembimbing sebelum mengirim pengajuan.",
-      fieldErrors: {
-        guru_pembimbing_id: "Guru pembimbing wajib dipilih.",
-      },
     };
   }
 

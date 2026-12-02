@@ -2,8 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -35,6 +34,7 @@ export function PengajuanForm({
 }) {
   const router = useRouter();
   const {
+    control,
     register,
     handleSubmit,
     setError,
@@ -44,9 +44,16 @@ export function PengajuanForm({
     defaultValues,
   });
   const submit = handleSubmit(onSubmit);
-  const [isNewCompany, setIsNewCompany] = useState(
-    defaultValues.perusahaan_id === "baru",
+  const selectedCompanyId = useWatch({
+    control,
+    name: "perusahaan_id",
+    defaultValue: defaultValues.perusahaan_id,
+  });
+  const selectedCompany = options.perusahaan.find(
+    (perusahaan) => perusahaan.id === selectedCompanyId,
   );
+  const isNewCompany =
+    selectedCompanyId === "baru" || selectedCompany?.aktif === false;
 
   async function onSubmit(values: PengajuanFormInput) {
     try {
@@ -118,10 +125,7 @@ export function PengajuanForm({
             id="perusahaan_id"
             aria-invalid={invalid("perusahaan_id")}
             aria-describedby={describedBy("perusahaan_id")}
-            {...register("perusahaan_id", {
-              onChange: (event) =>
-                setIsNewCompany(event.target.value === "baru"),
-            })}
+            {...register("perusahaan_id")}
           >
             <option value="">Pilih perusahaan</option>
             {options.perusahaan.map((perusahaan) => (
@@ -156,38 +160,9 @@ export function PengajuanForm({
         </Field>
       </div>
 
-      <Field
-        label="Guru pembimbing"
-        htmlFor="guru_pembimbing_id"
-        required
-        hint="Guru ini yang akan memverifikasi jurnal harian Anda."
-        error={errors.guru_pembimbing_id?.message}
-      >
-        <Select
-          id="guru_pembimbing_id"
-          aria-invalid={invalid("guru_pembimbing_id")}
-          aria-describedby={describedBy(
-            "guru_pembimbing_id",
-            "Guru ini yang akan memverifikasi jurnal harian Anda.",
-          )}
-          {...register("guru_pembimbing_id")}
-        >
-          <option value="">Pilih guru pembimbing</option>
-          {options.guru.map((guru) => (
-            <option key={guru.id} value={guru.id}>
-              {guru.nama}
-              {guru.jabatan ? ` · ${guru.jabatan}` : ""}
-            </option>
-          ))}
-        </Select>
-      </Field>
-
-      {!options.guru.length ? (
-        <div className="rounded-sm border border-warning-border bg-warning-bg px-3 py-2.5 text-[13px] leading-[18px] text-warning">
-          Belum ada akun guru aktif. Hubungi admin sekolah sebelum mengirim
-          pengajuan.
-        </div>
-      ) : null}
+      <div className="rounded-sm border border-border bg-surface-muted px-3 py-2.5 text-[13px] leading-[18px] text-muted">
+        Guru pembimbing akan ditetapkan oleh admin sekolah.
+      </div>
 
       {isNewCompany ? (
         <div className="grid gap-5 sm:grid-cols-2">
@@ -230,7 +205,7 @@ export function PengajuanForm({
       <div className="rounded-sm border border-border bg-surface-muted px-3 py-2.5 text-[13px] leading-[18px] text-muted">
         Tanggal PKL akan mengikuti periode yang dipilih.
         {isNewCompany
-          ? " Perusahaan baru akan ditambahkan ke data master setelah draft disimpan."
+          ? " Perusahaan baru disimpan nonaktif dan tidak muncul di pilihan siswa lain sampai diaktifkan admin."
           : ""}
       </div>
 

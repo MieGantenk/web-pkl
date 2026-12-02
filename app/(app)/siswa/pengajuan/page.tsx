@@ -121,14 +121,18 @@ export default async function SiswaPengajuanPage() {
     perusahaan_nama: "",
     perusahaan_alamat: "",
     periode_id: data.options.periode[0]?.id ?? "",
-    guru_pembimbing_id: "",
   };
   const editDefaults = {
     perusahaan_id: pengajuan?.perusahaan?.id ?? "",
-    perusahaan_nama: "",
-    perusahaan_alamat: "",
+    perusahaan_nama:
+      pengajuan?.perusahaan && !pengajuan.perusahaan.aktif
+        ? pengajuan.perusahaan.nama
+        : "",
+    perusahaan_alamat:
+      pengajuan?.perusahaan && !pengajuan.perusahaan.aktif
+        ? pengajuan.perusahaan.alamat
+        : "",
     periode_id: pengajuan?.periode?.id ?? "",
-    guru_pembimbing_id: pengajuan?.guruPembimbing?.id ?? "",
   };
 
   return (
@@ -287,9 +291,9 @@ export default async function SiswaPengajuanPage() {
             {pengajuan ? "Ajukan ulang" : "Ajukan tempat PKL"}
           </h2>
           <p className="mt-1 max-w-[60ch] text-sm leading-[22px] text-muted">
-            Pilih perusahaan yang sudah terdaftar atau tambahkan perusahaan
-            baru, lalu pilih periode PKL. Pengajuan disimpan sebagai draft
-            terlebih dahulu.
+            Pilih perusahaan yang sudah terdaftar atau ajukan perusahaan baru,
+            lalu pilih periode PKL. Pengajuan disimpan sebagai draft terlebih
+            dahulu.
           </p>
 
           {hasOptions ? (

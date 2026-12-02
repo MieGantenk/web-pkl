@@ -62,7 +62,13 @@ export type PengajuanData = {
   dibuatOleh: string;
   isOwner: boolean;
   peran: "ketua" | "anggota";
-  perusahaan: { id: string; nama: string; kota: string | null } | null;
+  perusahaan: {
+    id: string;
+    nama: string;
+    kota: string | null;
+    alamat: string;
+    aktif: boolean;
+  } | null;
   periode: { id: string; nama: string; tahun_ajaran: string } | null;
   guruPembimbing: { id: string; nama: string; jabatan: string | null } | null;
   anggota: PengajuanMember[];
@@ -71,7 +77,12 @@ export type PengajuanData = {
 };
 
 export type PengajuanOptions = {
-  perusahaan: Array<{ id: string; nama: string; kota: string | null }>;
+  perusahaan: Array<{
+    id: string;
+    nama: string;
+    kota: string | null;
+    aktif: boolean;
+  }>;
   periode: Array<{
     id: string;
     nama: string;
@@ -79,7 +90,6 @@ export type PengajuanOptions = {
     tanggal_mulai: string;
     tanggal_selesai: string;
   }>;
-  guru: Array<{ id: string; nama: string; jabatan: string | null }>;
 };
 
 export type SiswaPengajuanData = {
@@ -96,10 +106,10 @@ export type SiswaPengajuanData = {
 async function getOptions(
   supabase: Awaited<ReturnType<typeof createClient>>,
 ): Promise<PengajuanOptions> {
-  const [perusahaanRes, periodeRes, guruRes] = await Promise.all([
+  const [perusahaanRes, periodeRes] = await Promise.all([
     supabase
       .from("perusahaan")
-      .select("id, nama, kota")
+      .select("id, nama, kota, aktif")
       .eq("aktif", true)
       .order("nama", { ascending: true }),
     supabase
@@ -107,27 +117,15 @@ async function getOptions(
       .select("id, nama, tahun_ajaran, tanggal_mulai, tanggal_selesai")
       .eq("aktif", true)
       .order("tanggal_mulai", { ascending: false }),
-    supabase
-      .from("guru")
-      .select("id, jabatan, pengguna:pengguna_id(nama_lengkap, aktif)")
-      .order("created_at", { ascending: true }),
   ]);
 
-  if (perusahaanRes.error || periodeRes.error || guruRes.error) {
+  if (perusahaanRes.error || periodeRes.error) {
     throw new Error("Gagal memuat pilihan pengajuan.");
   }
 
   return {
     perusahaan: perusahaanRes.data ?? [],
     periode: periodeRes.data ?? [],
-    guru: (guruRes.data ?? [])
-      .filter((guru) => guru.pengguna?.aktif)
-      .map((guru) => ({
-        id: guru.id,
-        nama: guru.pengguna?.nama_lengkap ?? "Guru",
-        jabatan: guru.jabatan,
-      }))
-      .sort((a, b) => a.nama.localeCompare(b.nama)),
   };
 }
 
@@ -181,7 +179,7 @@ export const getSiswaPengajuan = cache(
     const { data: applications, error: applicationError } = await supabase
       .from("pengajuan_pkl")
       .select(
-        "id, status, alasan_penolakan, catatan, tanggal_mulai, tanggal_selesai, created_at, dibuat_oleh, perusahaan:perusahaan_id(id, nama, kota), periode:periode_id(id, nama, tahun_ajaran), guru:guru_pembimbing_id(id, jabatan, pengguna:pengguna_id(nama_lengkap))",
+        "id, status, alasan_penolakan, catatan, tanggal_mulai, tanggal_selesai, created_at, dibuat_oleh, perusahaan:perusahaan_id(id, nama, kota, alamat, aktif), periode:periode_id(id, nama, tahun_ajaran), guru:guru_pembimbing_id(id, jabatan, pengguna:pengguna_id(nama_lengkap))",
       )
       .in("id", membershipIds)
       .order("created_at", { ascending: false });
@@ -269,9 +267,31 @@ export const getSiswaPengajuan = cache(
       status: letter.status,
     }));
 
+    const isOwner = application.dibuat_oleh === penggunaId;
+    const applicationOptions =
+      application.status === "draft" &&
+      isOwner &&
+      application.perusahaan &&
+      !application.perusahaan.aktif &&
+      !assignedOptions.perusahaan.some(
+        (company) => company.id === application.perusahaan?.id,
+      )
+        ? {
+            ...assignedOptions,
+            perusahaan: [...assignedOptions.perusahaan, application.perusahaan]
+              .map(({ id, nama, kota, aktif }) => ({
+                id,
+                nama,
+                kota,
+                aktif,
+              }))
+              .sort((a, b) => a.nama.localeCompare(b.nama)),
+          }
+        : assignedOptions;
+
     return {
       siswa,
-      options: assignedOptions,
+      options: applicationOptions,
       pengajuan: {
         id: application.id,
         status: application.status,
@@ -281,7 +301,7 @@ export const getSiswaPengajuan = cache(
         tanggalSelesai: application.tanggal_selesai,
         createdAt: application.created_at,
         dibuatOleh: application.dibuat_oleh,
-        isOwner: application.dibuat_oleh === penggunaId,
+        isOwner,
         peran: membership?.peran ?? "anggota",
         perusahaan: application.perusahaan,
         periode: application.periode,
