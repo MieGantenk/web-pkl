@@ -48,7 +48,11 @@ export function PengajuanReviewPanel({
         return;
       }
 
-      toast.success(result.message);
+      if (result.warning) {
+        toast.warning(result.warning);
+      } else {
+        toast.success(result.message);
+      }
       router.refresh();
     } catch {
       toast.error("Tidak dapat menyimpan keputusan. Coba lagi.");
@@ -63,7 +67,9 @@ export function PengajuanReviewPanel({
     <div className="mt-4 border-t border-border pt-4">
       <h3 className="text-base font-semibold text-ink">Tinjau dokumen</h3>
       <p className="mt-1 text-sm leading-[22px] text-muted">
-        Periksa berkas sebelum menyetujui atau meminta revisi.
+        Periksa berkas sebelum menyetujui atau meminta revisi. Jika disetujui,
+        {jenis === "izin" ? " Surat Pengajuan" : " Surat Pengantar"} akan
+        diterbitkan otomatis dan dikirim ke siswa.
       </p>
 
       <div className="mt-4">

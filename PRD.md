@@ -127,10 +127,10 @@ Aturan:
 | 3 | Sistem | Terbitkan surat izin orang tua (PDF) | `izin_ortu_terbit` |
 | 4 | Siswa | Unduh, cetak, minta TTD orang tua, upload scan | `izin_ortu_diunggah` |
 | 5 | Admin | Verifikasi scan izin orang tua | — |
-| 6 | Sistem | Terbitkan surat pengajuan ke perusahaan | `pengajuan_terbit` |
+| 6 | Sistem | Otomatis terbitkan surat pengajuan ke perusahaan setelah izin orang tua disetujui | `pengajuan_terbit` |
 | 7 | Siswa | Serahkan surat ke perusahaan | — |
 | 8 | Siswa | Upload surat balasan perusahaan | `balasan_diunggah` |
-| 9 | Admin | Tinjau & setujui surat balasan | `diterima` / `ditolak` |
+| 9 | Admin | Tinjau surat balasan; setelah disetujui, sistem otomatis menerbitkan surat keberangkatan | `diterima` / `ditolak` |
 
 Aturan:
 
@@ -144,7 +144,7 @@ Aturan:
 
 | # | Aktor | Aksi | Status |
 |---|---|---|---|
-| 1 | Admin | Terbitkan surat keberangkatan | `berlangsung` |
+| 1 | Sistem | Otomatis terbitkan surat keberangkatan setelah surat balasan disetujui | `berlangsung` |
 | 2 | Admin | Terbitkan surat tugas monitoring untuk guru | `berlangsung` |
 | 3 | Admin | Tetapkan guru pembimbing, instruktur, pembimbing lapangan | — |
 | 4 | Sistem | Beri akses ke instruktur & orang tua | — |
@@ -292,7 +292,7 @@ Keterangan: F = full, C = create/update, R = read, V = verify, self = data sendi
 
 | ID | Requirement | Acceptance |
 |---|---|---|
-| BRK-01 | Terbitkan surat keberangkatan | PDF bernomor; hanya setelah `diterima` |
+| BRK-01 | Sistem menerbitkan surat keberangkatan setelah admin menyetujui surat balasan | PDF bernomor; tersedia untuk siswa setelah `diterima` |
 | BRK-02 | Terbitkan surat tugas monitoring | Ditujukan ke guru pembimbing |
 | BRK-03 | Tetapkan guru, instruktur, pembimbing | Tersimpan di pengajuan |
 | BRK-04 | Beri akses instruktur & ortu | Setelah ditetapkan, mereka bisa melihat data terkait |

@@ -153,7 +153,8 @@ export default async function AdminSuratKelengkapanPage({
           </h1>
           <p className="mt-2 max-w-[68ch] text-base leading-[26px] text-ink-soft">
             Pantau surat yang sudah terbit untuk setiap siswa. Kolom terkunci
-            berarti surat belum bisa diterbitkan pada status pengajuan saat ini.
+            berarti surat belum tersedia pada status pengajuan saat ini. Surat
+            utama berikutnya terbit otomatis setelah dokumen pendukung disetujui.
           </p>
         </div>
 

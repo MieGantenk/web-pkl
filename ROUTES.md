@@ -60,7 +60,7 @@ Halaman status: `403`, `404`, `error` (global, tidak dihitung).
 | `/admin/mutabaah` | Mutaba'ah | Riwayat semua siswa, filter tanggal/kelas/kelengkapan, rekap, dan detail pertanyaan serta jawaban lengkap dalam drawer read-only |
 | `/admin/mutabaah/pertanyaan` | Form builder | Form, versi, pertanyaan, opsi, publish/arsip |
 | `/admin/surat` | Surat sekolah | 7 jenis, terbitkan, nomor, pratinjau, unduh, unggah berkas surat |
-| `/admin/surat/kelengkapan` | Kelengkapan surat | Matriks surat per siswa, status terbit/siap/terkunci |
+| `/admin/surat/kelengkapan` | Kelengkapan surat | Matriks surat per siswa, status terbit/siap/terkunci; surat berikutnya terbit otomatis setelah dokumen pendukung disetujui |
 | `/admin/surat/siswa` | Surat dari siswa | Dokumen unggahan siswa, filter, lihat/unduh, tinjau pengajuan |
 | `/admin/surat/print/[id]` | Cetak surat | Pratinjau A4, cetak, unduh PDF |
 | `/admin/laporan` | Laporan | Rekap periode/perusahaan/kelas, ringkasan, rincian siswa, ekspor CSV |

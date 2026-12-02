@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { assertAdminAction } from "@/lib/actions/admin-guard";
 import { notifyPengajuan } from "@/lib/notifications";
+import { issueSuratAction } from "@/lib/actions/surat";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -13,7 +14,7 @@ import {
 } from "@/lib/validators/common";
 
 export type PengajuanReviewResult =
-  | { ok: true; message: string }
+  | { ok: true; message: string; warning?: string }
   | { ok: false; message: string; fieldErrors?: Record<string, string> };
 
 const reviewSchema = z
@@ -207,6 +208,48 @@ export async function reviewPengajuanAction(
     });
   }
 
+  const nextSuratJenis =
+    data.action === "setujui"
+      ? data.jenis === "izin"
+        ? "pengajuan"
+        : "keberangkatan"
+      : null;
+  let nextSurat: Awaited<ReturnType<typeof issueSuratAction>> | null = null;
+
+  if (nextSuratJenis) {
+    const { data: existingSurat, error: existingSuratError } = await admin
+      .from("surat")
+      .select("id, nomor, status")
+      .eq("pengajuan_id", pengajuan.id)
+      .eq("jenis", nextSuratJenis)
+      .maybeSingle();
+
+    if (existingSuratError) {
+      nextSurat = {
+        ok: false,
+        message: "Surat yang sudah ada belum dapat diperiksa.",
+      };
+    } else if (existingSurat?.status === "terbit") {
+      nextSurat = {
+        ok: true,
+        id: existingSurat.id,
+        nomor: existingSurat.nomor ?? "tanpa nomor",
+      };
+    } else {
+      try {
+        nextSurat = await issueSuratAction({
+          pengajuan_id: pengajuan.id,
+          jenis: nextSuratJenis,
+        });
+      } catch {
+        nextSurat = {
+          ok: false,
+          message: "Terjadi gangguan saat menerbitkan surat berikutnya.",
+        };
+      }
+    }
+  }
+
   if (data.jenis === "izin") {
     await notifyPengajuan(
       pengajuan.id,
@@ -214,8 +257,9 @@ export async function reviewPengajuanAction(
       data.action === "setujui"
         ? {
             judul: "Izin orang tua disetujui",
-            pesan:
-              "Izin orang tua sudah disetujui. Sekolah akan menerbitkan surat pengajuan PKL.",
+            pesan: nextSurat?.ok
+              ? `Izin orang tua disetujui. Surat Pengajuan PKL nomor ${nextSurat.nomor} sudah diterbitkan.`
+              : "Izin orang tua disetujui. Surat Pengajuan PKL belum dapat diterbitkan otomatis; admin akan menindaklanjuti.",
           }
         : {
             judul: "Izin orang tua perlu diperbaiki",
@@ -235,8 +279,9 @@ export async function reviewPengajuanAction(
       },
       {
         judul: "Pengajuan PKL diterima",
-        pesan:
-          "Pengajuan PKL sudah diterima. Sekolah akan mengatur penempatan dan pembimbing PKL.",
+        pesan: nextSurat?.ok
+          ? `Pengajuan PKL diterima. Surat Pengantar PKL nomor ${nextSurat.nomor} sudah diterbitkan.`
+          : "Pengajuan PKL diterima. Surat Pengantar PKL belum dapat diterbitkan otomatis; admin akan menindaklanjuti.",
       },
     );
   } else if (data.action === "revisi") {
@@ -265,10 +310,19 @@ export async function reviewPengajuanAction(
 
   revalidatePengajuan();
 
+  if (nextSurat && !nextSurat.ok) {
+    return {
+      ok: true,
+      message: "Dokumen disetujui.",
+      warning: `Dokumen disetujui, tetapi surat berikutnya belum terbit otomatis: ${nextSurat.message} Admin dapat mencoba menerbitkannya dari Kelengkapan Surat.`,
+    };
+  }
+
   return {
     ok: true,
-    message:
-      data.action === "setujui"
+    message: nextSurat?.ok
+      ? `Dokumen disetujui. Surat berikutnya dengan nomor ${nextSurat.nomor} diterbitkan otomatis.`
+      : data.action === "setujui"
         ? "Dokumen disetujui."
         : data.action === "revisi"
           ? "Dokumen dikembalikan untuk revisi."

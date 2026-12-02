@@ -118,6 +118,7 @@ function revalidateSurat() {
   revalidatePath("/admin/surat");
   revalidatePath("/admin");
   revalidatePath("/admin/pengajuan");
+  revalidatePath("/admin/surat/kelengkapan");
   revalidatePath("/admin/penempatan");
   revalidatePath("/siswa");
   revalidatePath("/siswa/surat");
