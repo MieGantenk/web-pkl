@@ -37,11 +37,13 @@ export function JournalForm({
   minDate,
   maxDate,
   defaultDate,
+  isTestAccount,
 }: {
   siswaId: string;
   minDate: string | null;
-  maxDate: string;
+  maxDate?: string;
   defaultDate: string;
+  isTestAccount: boolean;
 }) {
   const router = useRouter();
   const [photo, setPhoto] = useState<File | null>(null);
@@ -245,7 +247,7 @@ export function JournalForm({
         <div>
           <h2 className="text-xl font-semibold text-ink">Detail kegiatan</h2>
           <p className="mt-1 text-sm leading-[22px] text-muted">
-            Tulis kegiatan yang Anda lakukan selama PKL hari ini.
+            Pilih tanggal dan catat kegiatan yang Anda lakukan selama PKL.
           </p>
         </div>
 
@@ -283,6 +285,11 @@ export function JournalForm({
             label="Tanggal"
             htmlFor="tanggal"
             required
+            hint={
+              isTestAccount
+                ? "Tanggal bebas untuk akun testing ini."
+                : undefined
+            }
             error={errors.tanggal?.message}
           >
             <Input

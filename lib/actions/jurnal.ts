@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { jakartaToday } from "@/lib/date";
 import { hasVisibleTimestamp } from "@/lib/jurnal/timestamp";
+import { isJurnalTestAccount } from "@/lib/jurnal/test-account";
 import { notifyPengajuan } from "@/lib/notifications";
 import { createClient } from "@/lib/supabase/server";
 import { fieldErrorsFrom } from "@/lib/validators/common";
@@ -28,7 +29,7 @@ async function requireSiswa() {
 
   const { data: profile } = await supabase
     .from("pengguna")
-    .select("id, peran, aktif")
+    .select("id, peran, aktif, username")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -38,7 +39,7 @@ async function requireSiswa() {
 
   const { data: siswa } = await supabase
     .from("siswa")
-    .select("id, aktif")
+    .select("id, nis, aktif")
     .eq("pengguna_id", user.id)
     .maybeSingle();
 
@@ -46,7 +47,12 @@ async function requireSiswa() {
     return { ok: false as const, message: "Profil siswa tidak aktif." };
   }
 
-  return { ok: true as const, supabase, siswaId: siswa.id };
+  return {
+    ok: true as const,
+    supabase,
+    siswaId: siswa.id,
+    isTestAccount: isJurnalTestAccount(siswa.nis, profile.username),
+  };
 }
 
 function cleanupFoto(
@@ -87,7 +93,7 @@ export async function createJurnalAction(
   const today = jakartaToday();
   const isHadir = data.kehadiran === "hadir";
 
-  if (data.tanggal > today) {
+  if (!session.isTestAccount && data.tanggal > today) {
     return {
       ok: false,
       message: "Periksa kembali jurnal Anda.",
@@ -120,31 +126,33 @@ export async function createJurnalAction(
     };
   }
 
-  if (placement.tanggal_selesai && today > placement.tanggal_selesai) {
-    return {
-      ok: false,
-      message: "Masa PKL sudah berakhir. Jurnal tidak dapat ditambah.",
-    };
-  }
+  if (!session.isTestAccount) {
+    if (placement.tanggal_selesai && today > placement.tanggal_selesai) {
+      return {
+        ok: false,
+        message: "Masa PKL sudah berakhir. Jurnal tidak dapat ditambah.",
+      };
+    }
 
-  if (placement.tanggal_mulai && data.tanggal < placement.tanggal_mulai) {
-    return {
-      ok: false,
-      message: "Periksa kembali jurnal Anda.",
-      fieldErrors: {
-        tanggal: "Tanggal jurnal sebelum masa PKL dimulai.",
-      },
-    };
-  }
+    if (placement.tanggal_mulai && data.tanggal < placement.tanggal_mulai) {
+      return {
+        ok: false,
+        message: "Periksa kembali jurnal Anda.",
+        fieldErrors: {
+          tanggal: "Tanggal jurnal sebelum masa PKL dimulai.",
+        },
+      };
+    }
 
-  if (placement.tanggal_selesai && data.tanggal > placement.tanggal_selesai) {
-    return {
-      ok: false,
-      message: "Periksa kembali jurnal Anda.",
-      fieldErrors: {
-        tanggal: "Tanggal jurnal melewati masa PKL.",
-      },
-    };
+    if (placement.tanggal_selesai && data.tanggal > placement.tanggal_selesai) {
+      return {
+        ok: false,
+        message: "Periksa kembali jurnal Anda.",
+        fieldErrors: {
+          tanggal: "Tanggal jurnal melewati masa PKL.",
+        },
+      };
+    }
   }
 
   const fotoPattern = new RegExp(

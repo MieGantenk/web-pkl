@@ -4,6 +4,7 @@ import { endOfMonth, format, parseISO } from "date-fns";
 import { id as localeId } from "date-fns/locale";
 
 import { jakartaToday } from "@/lib/date";
+import { isJurnalTestAccount } from "@/lib/jurnal/test-account";
 import {
   statusJurnal,
   type KehadiranJurnal,
@@ -77,6 +78,7 @@ export type SiswaJurnalDetail = SiswaJurnalListItem & {
 
 export type SiswaJurnalFormContext = {
   today: string;
+  isTestAccount: boolean;
   siswa: {
     id: string;
     nis: string;
@@ -411,11 +413,24 @@ export const getSiswaJurnalFormContext = cache(
     if (!siswa) {
       return {
         today,
+        isTestAccount: false,
         siswa: null,
         placement: null,
         jurnalHariIni: null,
       };
     }
+
+    const { data: profile, error: profileError } = await supabase
+      .from("pengguna")
+      .select("username")
+      .eq("id", penggunaId)
+      .maybeSingle();
+
+    if (profileError || !profile) {
+      throw new Error("Gagal memuat profil siswa.");
+    }
+
+    const isTestAccount = isJurnalTestAccount(siswa.nis, profile.username);
 
     const { data: memberships, error: membershipError } = await supabase
       .from("pengajuan_anggota")
@@ -434,7 +449,9 @@ export const getSiswaJurnalFormContext = cache(
       .find(
         (pengajuan) =>
           pengajuan?.status === "berlangsung" &&
-          (!pengajuan.tanggal_selesai || pengajuan.tanggal_selesai >= today),
+          (isTestAccount ||
+            !pengajuan.tanggal_selesai ||
+            pengajuan.tanggal_selesai >= today),
       );
 
     const { data: todayJournal, error: journalError } = await supabase
@@ -450,6 +467,7 @@ export const getSiswaJurnalFormContext = cache(
 
     return {
       today,
+      isTestAccount,
       siswa: {
         id: siswa.id,
         nis: siswa.nis,

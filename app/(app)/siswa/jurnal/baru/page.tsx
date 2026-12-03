@@ -61,7 +61,9 @@ export default async function SiswaJurnalBaruPage() {
       : context.today;
   const defaultDate = context.jurnalHariIni
     ? ""
-    : context.today > maxDate
+    : context.isTestAccount
+      ? context.today
+      : context.today > maxDate
       ? maxDate
       : context.today;
 
@@ -126,9 +128,12 @@ export default async function SiswaJurnalBaruPage() {
       <section className="mt-6 max-w-[680px] rounded-md border border-border bg-surface p-4 shadow-xs sm:p-6">
         <JournalForm
           siswaId={context.siswa.id}
-          minDate={context.placement.tanggalMulai}
-          maxDate={maxDate}
+          minDate={
+            context.isTestAccount ? null : context.placement.tanggalMulai
+          }
+          maxDate={context.isTestAccount ? undefined : maxDate}
           defaultDate={defaultDate}
+          isTestAccount={context.isTestAccount}
         />
       </section>
     </div>
