@@ -89,6 +89,7 @@ export type AdminPengajuanQueue = {
   page: number;
   pageSize: number;
   pageCount: number;
+  pendingPengajuan: number;
   pendingIzin: number;
   pendingBalasan: number;
   selected: PengajuanAdminDetail | null;
@@ -152,6 +153,60 @@ async function getSearchApplicationIds(admin: ReturnType<typeof createAdminClien
   );
 }
 
+async function getApplicationsNeedingAction(
+  admin: ReturnType<typeof createAdminClient>,
+) {
+  const [applications, documents] = await Promise.all([
+    admin
+      .from("pengajuan_pkl")
+      .select("id")
+      .in("status", [
+        "diajukan",
+        "izin_ortu_terbit",
+        "izin_ortu_diunggah",
+        "balasan_diunggah",
+      ]),
+    admin
+      .from("dokumen")
+      .select("pengajuan_id")
+      .eq("status", "menunggu")
+      .eq("jenis", "izin_orang_tua_ttd"),
+  ]);
+
+  if (applications.error || documents.error) {
+    throw new Error("Gagal memuat antrean tindakan pengajuan.");
+  }
+
+  const documentApplicationIds = Array.from(
+    new Set((documents.data ?? []).map((row) => row.pengajuan_id)),
+  );
+  const documentApplications = documentApplicationIds.length
+    ? await admin
+        .from("pengajuan_pkl")
+        .select("id, status")
+        .in("id", documentApplicationIds)
+    : { data: [], error: null };
+
+  if (documentApplications.error) {
+    throw new Error("Gagal memuat antrean tindakan pengajuan.");
+  }
+
+  return Array.from(
+    new Set([
+      ...(applications.data ?? []).map((row) => row.id),
+      ...(documentApplications.data ?? [])
+        .filter(
+          (row) =>
+            row.status !== "draft" &&
+            row.status !== "ditolak" &&
+            row.status !== "dibatalkan" &&
+            row.status !== "selesai",
+        )
+        .map((row) => row.id),
+    ]),
+  );
+}
+
 export const getAdminPengajuanQueue = cache(
   async (params: {
     q: string;
@@ -174,22 +229,53 @@ export const getAdminPengajuanQueue = cache(
     const searchPromise = term
       ? getSearchApplicationIds(admin, term)
       : Promise.resolve(null);
+    const actionIdsPromise =
+      statusFilter === "tindakan"
+        ? getApplicationsNeedingAction(admin)
+        : Promise.resolve(null);
 
-    const [searchIds, izinCountResult, balasanCountResult] = await Promise.all([
+    const [
+      searchIds,
+      actionIds,
+      pengajuanCountResult,
+      izinCountResult,
+      balasanCountResult,
+    ] = await Promise.all([
       searchPromise,
+      actionIdsPromise,
       admin
         .from("pengajuan_pkl")
         .select("id", { count: "exact", head: true })
-        .eq("status", "izin_ortu_diunggah"),
+        .in("status", [
+          "diajukan",
+          "izin_ortu_terbit",
+          "izin_ortu_diunggah",
+        ]),
+      admin
+        .from("dokumen")
+        .select("id", { count: "exact", head: true })
+        .eq("jenis", "izin_orang_tua_ttd")
+        .eq("status", "menunggu"),
       admin
         .from("pengajuan_pkl")
         .select("id", { count: "exact", head: true })
         .eq("status", "balasan_diunggah"),
     ]);
 
-    if (izinCountResult.error || balasanCountResult.error) {
+    if (
+      pengajuanCountResult.error ||
+      izinCountResult.error ||
+      balasanCountResult.error
+    ) {
       throw new Error("Gagal memuat antrean pengajuan.");
     }
+
+    const searchSet = searchIds ? new Set(searchIds) : null;
+    const actionSet = actionIds ? new Set(actionIds) : null;
+    const filterIds =
+      searchSet && actionSet
+        ? [...searchSet].filter((id) => actionSet.has(id))
+        : searchIds ?? actionIds;
 
     let query = admin
       .from("pengajuan_pkl")
@@ -200,14 +286,15 @@ export const getAdminPengajuanQueue = cache(
       .order("created_at", { ascending: false })
       .range((page - 1) * pageSize, page * pageSize - 1);
 
-    if (searchIds) {
-      if (!searchIds.length) {
+    if (filterIds) {
+      if (!filterIds.length) {
         return {
           items: [],
           total: 0,
           page,
           pageSize,
           pageCount: 1,
+          pendingPengajuan: pengajuanCountResult.count ?? 0,
           pendingIzin: izinCountResult.count ?? 0,
           pendingBalasan: balasanCountResult.count ?? 0,
           selected: params.selectedId
@@ -216,12 +303,8 @@ export const getAdminPengajuanQueue = cache(
         };
       }
 
-      query = query.in("id", searchIds);
-    }
-
-    if (statusFilter === "tindakan") {
-      query = query.in("status", ["izin_ortu_diunggah", "balasan_diunggah"]);
-    } else if (statusFilter) {
+      query = query.in("id", filterIds);
+    } else if (statusFilter && statusFilter !== "tindakan") {
       query = query.eq("status", statusFilter);
     }
 
@@ -287,6 +370,7 @@ export const getAdminPengajuanQueue = cache(
       page,
       pageSize,
       pageCount: Math.max(1, Math.ceil(total / pageSize)),
+      pendingPengajuan: pengajuanCountResult.count ?? 0,
       pendingIzin: izinCountResult.count ?? 0,
       pendingBalasan: balasanCountResult.count ?? 0,
       selected,

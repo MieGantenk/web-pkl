@@ -834,14 +834,72 @@ export async function recordDokumenAction(
       : "pengajuan_terbit";
   const nextStatus =
     data.jenis === "izin_orang_tua_ttd"
-      ? "izin_ortu_diunggah"
+      ? current.status === "izin_ortu_terbit"
+        ? "izin_ortu_diunggah"
+        : current.status
       : "balasan_diunggah";
 
-  if (current.status !== expectedStatus) {
+  const activeConsentStatuses: StatusPengajuan[] = [
+    "diajukan",
+    "izin_ortu_terbit",
+    "izin_ortu_diunggah",
+    "pengajuan_terbit",
+    "balasan_diunggah",
+    "diterima",
+    "keberangkatan_terbit",
+    "berlangsung",
+    "penarikan_terbit",
+  ];
+
+  if (
+    (data.jenis === "izin_orang_tua_ttd" &&
+      !activeConsentStatuses.includes(current.status)) ||
+    (data.jenis === "surat_balasan_perusahaan" &&
+      current.status !== expectedStatus)
+  ) {
     return {
       ok: false,
       message: "Dokumen belum bisa diunggah pada status pengajuan ini.",
     };
+  }
+
+  const admin = createAdminClient();
+
+  if (data.jenis === "izin_orang_tua_ttd") {
+    const [letterResult, documentResult] = await Promise.all([
+      admin
+        .from("surat")
+        .select("id")
+        .eq("pengajuan_id", current.id)
+        .eq("jenis", "izin_orang_tua")
+        .eq("status", "terbit")
+        .limit(1),
+      admin
+        .from("dokumen")
+        .select("id")
+        .eq("pengajuan_id", current.id)
+        .eq("jenis", data.jenis)
+        .in("status", ["menunggu", "diterima"])
+        .limit(1),
+    ]);
+
+    if (letterResult.error || documentResult.error) {
+      return { ok: false, message: "Status izin orang tua belum dapat diperiksa." };
+    }
+
+    if (!letterResult.data?.length) {
+      return {
+        ok: false,
+        message: "Terbitkan surat izin orang tua terlebih dahulu.",
+      };
+    }
+
+    if (documentResult.data?.length) {
+      return {
+        ok: false,
+        message: "Izin orang tua sudah diunggah dan sedang atau telah diverifikasi.",
+      };
+    }
   }
 
   const prefix = `${data.pengajuan_id}/`;
@@ -852,7 +910,6 @@ export async function recordDokumenAction(
     return { ok: false, message: "Lokasi berkas tidak valid." };
   }
 
-  const admin = createAdminClient();
   const fileName = data.file_path.slice(prefix.length);
 
   if (!fileName || fileName.includes("/")) {
@@ -903,17 +960,21 @@ export async function recordDokumenAction(
     return { ok: false, message: "Dokumen belum dapat dicatat. Coba lagi." };
   }
 
-  const statusResult = await admin
-    .from("pengajuan_pkl")
-    .update({ status: nextStatus })
-    .eq("id", data.pengajuan_id)
-    .eq("status", expectedStatus);
+  if (nextStatus !== current.status) {
+    const statusResult = await admin
+      .from("pengajuan_pkl")
+      .update({ status: nextStatus })
+      .eq("id", data.pengajuan_id)
+      .eq("status", current.status)
+      .select("id")
+      .maybeSingle();
 
-  if (statusResult.error) {
-    return {
-      ok: false,
-      message: "Dokumen tersimpan, tetapi status pengajuan belum berubah. Hubungi admin.",
-    };
+    if (statusResult.error || !statusResult.data) {
+      return {
+        ok: false,
+        message: "Dokumen tersimpan, tetapi status pengajuan belum berubah. Hubungi admin.",
+      };
+    }
   }
 
   await notifyAdmins(

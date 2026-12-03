@@ -6,11 +6,11 @@
 //
 //  Alur yang didukung:
 //  Siswa ajukan tempat
-//    -> Surat Izin Orang Tua terbit
-//    -> Siswa upload izin ortu yang sudah ditandatangani
-//    -> Surat Pengajuan ke Perusahaan terbit
+//    -> Admin terima/tolak pengajuan
+//    -> Jika diterima, Surat Pengajuan ke Perusahaan terbit
+//    -> Surat Izin Orang Tua dan verifikasinya berjalan terpisah
 //    -> Siswa upload Surat Balasan dari perusahaan
-//    -> Admin approve (status = diterima)
+//    -> Admin approve balasan (status = diterima)
 //    -> Surat Keberangkatan + Surat Tugas Monitoring terbit
 //    -> PKL berlangsung (jurnal harian + mutaba'ah)
 //    -> Verifikasi 2 langkah (guru -> instruktur)

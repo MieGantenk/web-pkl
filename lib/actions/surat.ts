@@ -161,15 +161,25 @@ async function advanceApplicationStatus(
   applicationId: string,
   currentStatus: StatusPengajuan,
   nextStatus: StatusPengajuan | undefined,
+  verifiedBy?: string,
 ) {
   if (!nextStatus || nextStatus === currentStatus) {
     return { ok: true as const, changed: false };
   }
 
   const admin = createAdminClient();
+  const updates = {
+    status: nextStatus,
+    ...(verifiedBy
+      ? {
+          diverifikasi_oleh: verifiedBy,
+          diverifikasi_pada: new Date().toISOString(),
+        }
+      : {}),
+  };
   const { data, error } = await admin
     .from("pengajuan_pkl")
-    .update({ status: nextStatus })
+    .update(updates)
     .eq("id", applicationId)
     .eq("status", currentStatus)
     .select("id")
@@ -239,14 +249,6 @@ export async function issueSuratAction(
         ok: false,
         message:
           "Surat penarikan dapat diterbitkan setelah tanggal selesai PKL.",
-      };
-    }
-
-    if (data.jenis === "pengajuan" && !requirements.izinVerified) {
-      return {
-        ok: false,
-        message:
-          "Verifikasi izin orang tua bertanda tangan terlebih dahulu sebelum menerbitkan surat pengajuan.",
       };
     }
 
@@ -320,18 +322,30 @@ export async function issueSuratAction(
     return { ok: false, message: "Surat belum dapat diterbitkan. Coba lagi." };
   }
 
-  const nextStatus = suratNextStatus[data.jenis];
+  const nextStatus =
+    data.jenis === "izin_orang_tua"
+      ? undefined
+      : suratNextStatus[data.jenis];
   const statusUpdate = await advanceApplicationStatus(
     application.id,
     application.status,
     nextStatus,
+    data.jenis === "pengajuan" ? user.id : undefined,
   );
 
   if (!statusUpdate.ok) {
+    const rollback = await admin
+      .from("surat")
+      .delete()
+      .eq("id", inserted.data.id)
+      .select("id")
+      .maybeSingle();
+
     return {
       ok: false,
-      message:
-        "Surat sudah tersimpan, tetapi status pengajuan belum berubah. Muat ulang halaman lalu periksa kembali.",
+      message: rollback.error || !rollback.data
+        ? "Surat tersimpan, tetapi status pengajuan dan surat belum konsisten. Hubungi admin untuk pemeriksaan."
+        : "Status pengajuan berubah sebelum surat diterbitkan. Muat ulang halaman dan coba lagi.",
     };
   }
 
@@ -577,14 +591,6 @@ export async function uploadSuratForPengajuanAction(
         ok: false,
         message:
           "Surat penarikan dapat diterbitkan setelah tanggal selesai PKL.",
-      };
-    }
-
-    if (data.jenis === "pengajuan" && !requirements.izinVerified) {
-      return {
-        ok: false,
-        message:
-          "Verifikasi izin orang tua bertanda tangan terlebih dahulu sebelum menerbitkan surat pengajuan.",
       };
     }
 

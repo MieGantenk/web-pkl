@@ -79,7 +79,12 @@ export const getAdminDashboard = cache(
       supabase
         .from("pengajuan_pkl")
         .select("id", { count: "exact", head: true })
-        .in("status", ["izin_ortu_diunggah", "balasan_diunggah"]),
+        .in("status", [
+          "diajukan",
+          "izin_ortu_terbit",
+          "izin_ortu_diunggah",
+          "balasan_diunggah",
+        ]),
       supabase
         .from("jurnal")
         .select("id", { count: "exact", head: true })

@@ -124,20 +124,22 @@ Aturan:
 |---|---|---|---|
 | 1 | Siswa | Buat pengajuan: perusahaan, periode, anggota kelompok | `draft` |
 | 2 | Siswa | Kirim pengajuan | `diajukan` |
-| 3 | Sistem | Terbitkan surat izin orang tua (PDF) | `izin_ortu_terbit` |
-| 4 | Siswa | Unduh, cetak, minta TTD orang tua, upload scan | `izin_ortu_diunggah` |
-| 5 | Admin | Verifikasi scan izin orang tua | — |
-| 6 | Sistem | Otomatis terbitkan surat pengajuan ke perusahaan setelah izin orang tua disetujui | `pengajuan_terbit` |
-| 7 | Siswa | Serahkan surat ke perusahaan | — |
+| 3 | Admin | Terima atau tolak pengajuan; penerimaan menerbitkan Surat Pengajuan ke perusahaan | `pengajuan_terbit` / `ditolak` |
+| 4 | Sistem/Admin | Terbitkan surat izin orang tua secara terpisah | Tidak mengubah status pengajuan |
+| 5 | Siswa | Unduh izin, minta TTD orang tua, lalu upload scan | Status pengajuan tetap |
+| 6 | Admin | Verifikasi scan izin orang tua secara terpisah | Status pengajuan tetap |
+| 7 | Siswa | Serahkan Surat Pengajuan ke perusahaan | — |
 | 8 | Siswa | Upload surat balasan perusahaan | `balasan_diunggah` |
 | 9 | Admin | Tinjau surat balasan; setelah disetujui, sistem otomatis menerbitkan surat keberangkatan | `diterima` / `ditolak` |
 
 Aturan:
 
-- Surat izin orang tua terbit otomatis setelah dikirim (template + nomor).
-- Jika scan izin ditolak admin, dokumen berstatus `revisi`; status pengajuan kembali `izin_ortu_terbit`; siswa upload ulang.
+- Keputusan admin atas pengajuan tidak menunggu surat izin atau verifikasi orang tua.
+- Surat izin orang tua tetap tersedia sebagai dokumen terpisah dan tidak mengubah status pengajuan.
+- Jika scan izin perlu diperbaiki admin, dokumen berstatus `revisi`; siswa upload ulang.
 - Jika perusahaan menolak, status pengajuan `ditolak` + alasan; siswa bisa ajukan ulang (pengajuan baru).
 - Jika file surat balasan tidak valid, dokumen berstatus `revisi`; status pengajuan kembali `pengajuan_terbit`; siswa upload ulang.
+- Alasan wajib diisi saat admin menolak pengajuan awal atau surat balasan perusahaan.
 - Satu siswa hanya boleh punya satu pengajuan aktif.
 
 ### Tahap 2 — Persetujuan & keberangkatan
@@ -188,12 +190,12 @@ Aturan:
 | Kode | Label UI | Tahap | Aksi berikutnya | Badge |
 |---|---|---|---|---|
 | `draft` | Belum diajukan | 1 | Siswa kirim | Netral |
-| `diajukan` | Diajukan | 1 | Sistem terbitkan izin ortu | Info |
-| `izin_ortu_terbit` | Izin orang tua terbit | 1 | Siswa upload TTD | Info |
-| `izin_ortu_diunggah` | Izin diunggah | 1 | Admin verifikasi | Warning |
+| `diajukan` | Diajukan | 1 | Admin menerima/menolak | Info |
+| `izin_ortu_terbit` | Izin orang tua terbit | 1 | Siswa upload TTD; keputusan pengajuan tetap oleh admin | Info |
+| `izin_ortu_diunggah` | Izin diunggah | 1 | Admin memeriksa izin secara terpisah | Warning |
 | `pengajuan_terbit` | Surat pengajuan terbit | 1 | Siswa serahkan ke perusahaan | Info |
 | `balasan_diunggah` | Balasan diunggah | 1 | Admin tinjau | Warning |
-| `diterima` | Diterima | 2 | Admin terbitkan keberangkatan | Success |
+| `diterima` | Diterima perusahaan | 2 | Admin terbitkan keberangkatan | Success |
 | `keberangkatan_terbit` | Surat keberangkatan terbit | 2 | Data lama; admin tandai PKL mulai | Success |
 | `berlangsung` | Berlangsung | 3 | Jurnal & mutaba'ah | Success |
 | `penarikan_terbit` | Surat penarikan terbit | 4 | Serahkan & tandai selesai | Info |
@@ -279,10 +281,10 @@ Keterangan: F = full, C = create/update, R = read, V = verify, self = data sendi
 | ID | Requirement | Acceptance |
 |---|---|---|
 | PJL-01 | Siswa membuat pengajuan + anggota kelompok; admin menetapkan guru pembimbing | Minimal 1 siswa; ketua otomatis; siswa tidak memilih guru; admin menetapkan guru pada penempatan |
-| PJL-02 | Sistem menerbitkan surat izin orang tua | PDF bernomor, berkop, ada akreditasi |
+| PJL-02 | Sistem menerbitkan surat izin orang tua sebagai dokumen terpisah | PDF bernomor, berkop, ada akreditasi; penerbitan/verifikasi tidak menentukan penerimaan pengajuan |
 | PJL-03 | Siswa upload scan izin bertanda tangan | JPG/PDF, maks 5 MB, preview muncul |
-| PJL-04 | Admin verifikasi izin | Status berubah; catatan revisi tersimpan |
-| PJL-05 | Sistem menerbitkan surat pengajuan | Nomor unik; PDF bisa diunduh |
+| PJL-04 | Admin verifikasi izin | Status dokumen berubah; catatan revisi tersimpan; status pengajuan tidak berubah |
+| PJL-05 | Admin menerima/menolak pengajuan siswa | Terima menerbitkan Surat Pengajuan bernomor dan mengubah status menjadi `pengajuan_terbit`; tolak memerlukan alasan dan mengubah status menjadi `ditolak` |
 | PJL-06 | Siswa upload surat balasan perusahaan | File tersimpan privat; status berubah |
 | PJL-07 | Admin menyetujui/menolak balasan | Status `diterima`/`ditolak`; alasan wajib saat reject |
 | PJL-08 | Timeline status terlihat | Siswa tahu langkah berikutnya |

@@ -64,7 +64,7 @@ export const statusPengajuan: Record<
   izin_ortu_diunggah: { label: "Izin diunggah", tone: "warning" },
   pengajuan_terbit: { label: "Surat pengajuan terbit", tone: "info" },
   balasan_diunggah: { label: "Balasan diunggah", tone: "warning" },
-  diterima: { label: "Diterima", tone: "success" },
+  diterima: { label: "Diterima perusahaan", tone: "success" },
   keberangkatan_terbit: {
     label: "Surat keberangkatan terbit",
     tone: "success",
@@ -78,11 +78,11 @@ export const statusPengajuan: Record<
 
 export const statusPengajuanNextStep: Record<StatusPengajuan, string> = {
   draft: "Kirim pengajuan agar sekolah dapat menerbitkan surat izin orang tua.",
-  diajukan: "Sekolah sedang menerbitkan surat izin orang tua.",
+  diajukan: "Pengajuan menunggu keputusan admin sekolah.",
   izin_ortu_terbit:
-    "Unduh surat izin, minta tanda tangan orang tua, lalu unggah kembali.",
+    "Pengajuan diproses admin; izin orang tua dapat diunggah secara terpisah.",
   izin_ortu_diunggah:
-    "Sekolah memeriksa scan izin orang tua lalu menerbitkan surat pengajuan.",
+    "Pengajuan menunggu keputusan admin; izin orang tua diperiksa terpisah.",
   pengajuan_terbit:
     "Serahkan surat pengajuan ke perusahaan, lalu unggah surat balasannya.",
   balasan_diunggah: "Admin sedang meninjau surat balasan perusahaan.",

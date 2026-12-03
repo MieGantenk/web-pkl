@@ -23,6 +23,7 @@ export type SiswaSuratData = {
   application: {
     id: string;
     status: StatusPengajuan;
+    canUploadIzin: boolean;
     tanggalMulai: string | null;
     tanggalSelesai: string | null;
     perusahaan: { nama: string; kota: string | null } | null;
@@ -66,7 +67,7 @@ export const getSiswaSurat = cache(
       return { student, application: null, letters: [] };
     }
 
-    const [applicationRes, lettersRes] = await Promise.all([
+    const [applicationRes, lettersRes, consentDocumentsRes] = await Promise.all([
       supabase
         .from("pengajuan_pkl")
         .select(
@@ -81,9 +82,18 @@ export const getSiswaSurat = cache(
         .in("jenis", [...studentSuratTypes])
         .eq("status", "terbit")
         .order("tanggal_terbit", { ascending: false }),
+      supabase
+        .from("dokumen")
+        .select("status")
+        .eq("pengajuan_id", membership.pengajuan_id)
+        .eq("jenis", "izin_orang_tua_ttd"),
     ]);
 
-    if (applicationRes.error || lettersRes.error) {
+    if (
+      applicationRes.error ||
+      lettersRes.error ||
+      consentDocumentsRes.error
+    ) {
       throw new Error("Gagal memuat surat siswa.");
     }
 
@@ -98,6 +108,15 @@ export const getSiswaSurat = cache(
       application: {
         id: application.id,
         status: application.status,
+        canUploadIzin:
+          !["draft", "ditolak", "dibatalkan", "selesai"].includes(
+            application.status,
+          ) &&
+          !(consentDocumentsRes.data ?? []).some(
+            (document) =>
+              document.status === "menunggu" ||
+              document.status === "diterima",
+          ),
         tanggalMulai: application.tanggal_mulai,
         tanggalSelesai: application.tanggal_selesai,
         perusahaan: application.perusahaan,

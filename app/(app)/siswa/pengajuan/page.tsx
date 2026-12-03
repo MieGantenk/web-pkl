@@ -108,7 +108,15 @@ export default async function SiswaPengajuanPage() {
   );
   const izinVerified = izinDocument?.status === "diterima";
   const canUploadIzin =
-    pengajuan?.status === "izin_ortu_terbit" && hasIzinLetter;
+    Boolean(
+      pengajuan &&
+        hasIzinLetter &&
+        !["draft", "ditolak", "dibatalkan", "selesai"].includes(
+          pengajuan.status,
+        ) &&
+        izinDocument?.status !== "menunggu" &&
+        izinDocument?.status !== "diterima",
+    );
   const canUploadBalasan =
     pengajuan?.status === "pengajuan_terbit" && hasPengajuanLetter;
   const canShowTimeline =
@@ -228,8 +236,8 @@ export default async function SiswaPengajuanPage() {
               />
               <span>
                 {izinVerified
-                  ? "Izin orang tua sudah diverifikasi. Sekolah akan menerbitkan surat pengajuan ke perusahaan."
-                  : "Dokumen sedang menunggu verifikasi admin sekolah. Anda akan melihat perubahan status di halaman ini."}
+                  ? "Izin orang tua sudah diverifikasi. Keputusan pengajuan PKL tetap diproses secara terpisah oleh admin."
+                  : "Dokumen izin orang tua menunggu verifikasi. Keputusan pengajuan PKL tidak bergantung pada verifikasi ini."}
               </span>
             </div>
           ) : null}

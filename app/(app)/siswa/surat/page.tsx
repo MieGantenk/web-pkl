@@ -215,7 +215,7 @@ export default async function SiswaSuratPage() {
                         Unduh
                       </Link>
                       {jenis === "izin_orang_tua" &&
-                      data.application?.status === "izin_ortu_terbit" ? (
+                      data.application?.canUploadIzin ? (
                         <Link
                           href="/siswa/pengajuan#upload-izin-ortu"
                           prefetch={false}

@@ -53,7 +53,7 @@ Halaman status: `403`, `404`, `error` (global, tidak dihitung).
 | `/admin/instruktur/[id]` | Detail instruktur | Akun, penugasan perusahaan, kata sandi, status, hapus permanen |
 | `/admin/orang-tua` | Orang tua | Akun, relasi ke siswa, status |
 | `/admin/orang-tua/[id]` | Detail orang tua | Profil, relasi ke siswa, kata sandi, status, hapus permanen |
-| `/admin/pengajuan` | Pengajuan PKL | Semua pengajuan, tinjau dokumen, setujui/tolak, timeline |
+| `/admin/pengajuan` | Pengajuan PKL | Semua pengajuan, terima/tolak pengajuan awal, verifikasi izin/balasan terpisah, timeline |
 | `/admin/periode` | Periode PKL | Buat periode, tanggal keberangkatan/penarikan, aktif/nonaktif, penetapan siswa per kelas atau individu |
 | `/admin/penempatan` | Penempatan | Admin menetapkan guru pembimbing dan instruktur, mengatur tanggal, mulai PKL |
 | `/admin/jurnal` | Jurnal | Monitoring semua jurnal, filter, foto |
@@ -89,7 +89,7 @@ Halaman status: `403`, `404`, `error` (global, tidak dihitung).
 | Route | Halaman | Isi utama |
 |---|---|---|
 | `/siswa` | Beranda | Status PKL, jurnal hari ini, ring mutaba'ah, jurnal terakhir |
-| `/siswa/pengajuan` | Pengajuan PKL | Buat pengajuan dan anggota, lihat guru yang ditetapkan admin, unduh izin, unggah TTD, unggah balasan, timeline |
+| `/siswa/pengajuan` | Pengajuan PKL | Buat pengajuan dan anggota, lihat keputusan admin, unduh izin, unggah TTD secara terpisah, unggah balasan, timeline |
 | `/siswa/jurnal` | Jurnal harian | Daftar, filter, status, kehadiran, detail/foto |
 | `/siswa/jurnal/baru` | Jurnal baru | Kehadiran, tanggal, waktu, kegiatan, deskripsi, foto saat hadir |
 | `/siswa/mutabaah` | Mutaba'ah | Daftar form aktif, checklist, ring, riwayat |

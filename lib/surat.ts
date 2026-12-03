@@ -7,8 +7,15 @@ export const suratEligibleStatuses: Record<
   JenisSurat,
   StatusPengajuan[]
 > = {
-  izin_orang_tua: ["diajukan"],
-  pengajuan: ["izin_ortu_diunggah"],
+  izin_orang_tua: [
+    "diajukan",
+    "izin_ortu_terbit",
+    "izin_ortu_diunggah",
+    "pengajuan_terbit",
+    "balasan_diunggah",
+    "diterima",
+  ],
+  pengajuan: ["diajukan", "izin_ortu_terbit", "izin_ortu_diunggah"],
   keberangkatan: ["diterima"],
   tugas_monitoring: ["diterima", "keberangkatan_terbit", "berlangsung"],
   pernyataan: [
@@ -24,7 +31,6 @@ export const suratEligibleStatuses: Record<
 export const suratNextStatus: Partial<
   Record<JenisSurat, StatusPengajuan>
 > = {
-  izin_orang_tua: "izin_ortu_terbit",
   pengajuan: "pengajuan_terbit",
   keberangkatan: "berlangsung",
   penarikan: "penarikan_terbit",
@@ -49,10 +55,6 @@ export function suratRequirementMet(
   jenis: JenisSurat,
   state: SuratRequirementState,
 ) {
-  if (jenis === "pengajuan") {
-    return state.izinVerified;
-  }
-
   if (jenis === "keberangkatan") {
     return state.balasanVerified;
   }
@@ -61,9 +63,7 @@ export function suratRequirementMet(
 }
 
 /**
- * Surat alur hanya boleh terbit setelah dokumen pendukungnya diverifikasi.
- * Surat pengajuan menunggu izin orang tua bertanda tangan; surat keberangkatan
- * menunggu surat balasan perusahaan.
+ * Surat keberangkatan menunggu surat balasan perusahaan yang diverifikasi.
  */
 export function suratScheduleMet(
   jenis: JenisSurat,

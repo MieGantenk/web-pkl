@@ -26,7 +26,11 @@ export function PengajuanReviewPanel({
 
   async function submit(action: "setujui" | "revisi" | "tolak") {
     if ((action === "revisi" || action === "tolak") && !catatan.trim()) {
-      setFieldError("Catatan wajib diisi untuk revisi atau penolakan.");
+      setFieldError(
+        jenis === "izin"
+          ? "Catatan wajib diisi untuk meminta revisi."
+          : "Catatan wajib diisi untuk revisi atau penolakan.",
+      );
       return;
     }
 
@@ -67,9 +71,9 @@ export function PengajuanReviewPanel({
     <div className="mt-4 border-t border-border pt-4">
       <h3 className="text-base font-semibold text-ink">Tinjau dokumen</h3>
       <p className="mt-1 text-sm leading-[22px] text-muted">
-        Periksa berkas sebelum menyetujui atau meminta revisi. Jika disetujui,
-        {jenis === "izin" ? " Surat Pengajuan" : " Surat Pengantar"} akan
-        diterbitkan otomatis dan dikirim ke siswa.
+        {jenis === "izin"
+          ? "Verifikasi izin orang tua secara terpisah. Hasilnya tidak menentukan keputusan pengajuan PKL."
+          : "Periksa surat balasan perusahaan sebelum menyetujui atau meminta revisi."}
       </p>
 
       <div className="mt-4">
@@ -111,7 +115,9 @@ export function PengajuanReviewPanel({
             id={`catatan-pengajuan-${dokumenId}-hint`}
             className="mt-1.5 text-xs leading-4 text-muted"
           >
-            Wajib diisi jika meminta revisi atau menolak pengajuan.
+            {jenis === "izin"
+              ? "Wajib diisi jika meminta revisi."
+              : "Wajib diisi jika meminta revisi atau menolak pengajuan."}
           </p>
         )}
       </div>

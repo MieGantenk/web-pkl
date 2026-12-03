@@ -13,6 +13,7 @@ import {
 
 import { EmptyState } from "@/components/pkl/EmptyState";
 import { PengajuanReviewPanel } from "@/components/pkl/PengajuanReviewPanel";
+import { PengajuanDecisionPanel } from "@/components/pkl/PengajuanDecisionPanel";
 import { PengajuanTimeline } from "@/components/pkl/PengajuanTimeline";
 import {
   DokumenBadge,
@@ -131,20 +132,24 @@ export default async function AdminPengajuanPage({
   }
 
   const backHref = queryHref(data.page);
-  const pendingDokumen =
-    selected?.status === "izin_ortu_diunggah"
-      ? selected.dokumen.find(
-          (dokumen) =>
-            dokumen.jenis === "izin_orang_tua_ttd" &&
-            dokumen.status === "menunggu",
-        )
-      : selected?.status === "balasan_diunggah"
-        ? selected.dokumen.find(
-            (dokumen) =>
-              dokumen.jenis === "surat_balasan_perusahaan" &&
-              dokumen.status === "menunggu",
-          )
-        : undefined;
+  const pendingDokumen = selected?.dokumen.filter(
+    (dokumen) =>
+      dokumen.status === "menunggu" &&
+      (dokumen.jenis === "izin_orang_tua_ttd" ||
+        (selected.status === "balasan_diunggah" &&
+          dokumen.jenis === "surat_balasan_perusahaan")),
+  );
+  const pendingBalasan = pendingDokumen?.some(
+    (dokumen) => dokumen.jenis === "surat_balasan_perusahaan",
+  );
+  const pendingIzin = pendingDokumen?.some(
+    (dokumen) => dokumen.jenis === "izin_orang_tua_ttd",
+  );
+  const canDecide =
+    selected &&
+    ["diajukan", "izin_ortu_terbit", "izin_ortu_diunggah"].includes(
+      selected.status,
+    );
 
   return (
     <div>
@@ -157,17 +162,18 @@ export default async function AdminPengajuanPage({
             Pengajuan PKL
           </h1>
           <p className="mt-2 max-w-[60ch] text-base leading-[26px] text-ink-soft">
-            Tinjau pengajuan, verifikasi dokumen, dan setujui pengajuan siswa.
+            Terima atau tolak pengajuan siswa, lalu tinjau dokumen secara terpisah.
           </p>
         </div>
 
         <p className="text-sm text-muted lg:text-right">
           <span className="font-display text-2xl font-semibold text-ink tabular-nums">
-            {data.pendingIzin + data.pendingBalasan}
+            {data.pendingPengajuan + data.pendingIzin + data.pendingBalasan}
           </span>{" "}
           menunggu tindakan
           <span className="mt-1 block text-[13px] leading-[18px]">
-            {data.pendingIzin} izin · {data.pendingBalasan} balasan
+            {data.pendingPengajuan} pengajuan · {data.pendingIzin} izin ·{" "}
+            {data.pendingBalasan} balasan
           </span>
         </p>
       </header>
@@ -459,6 +465,13 @@ export default async function AdminPengajuanPage({
                 ) : null}
               </div>
 
+              {selected && canDecide ? (
+                <PengajuanDecisionPanel
+                  pengajuanId={selected.id}
+                  key={`decision-${selected.id}-${selected.status}`}
+                />
+              ) : null}
+
               <div className="mt-5 border-t border-border pt-4">
                 <div className="flex items-center gap-2">
                   <FileText
@@ -523,22 +536,24 @@ export default async function AdminPengajuanPage({
                   </div>
                 )}
 
-                {pendingDokumen ? (
+                {pendingDokumen?.map((dokumen) => (
                   <PengajuanReviewPanel
-                    key={pendingDokumen.id}
+                    key={dokumen.id}
                     pengajuanId={selected.id}
-                    dokumenId={pendingDokumen.id}
-                    jenis={
-                      selected.status === "izin_ortu_diunggah"
-                        ? "izin"
-                        : "balasan"
-                    }
+                    dokumenId={dokumen.id}
+                    jenis={dokumen.jenis === "izin_orang_tua_ttd" ? "izin" : "balasan"}
                   />
-                ) : selected.status === "izin_ortu_diunggah" ||
-                  selected.status === "balasan_diunggah" ? (
+                ))}
+                {!pendingIzin && selected.status === "izin_ortu_diunggah" ? (
                   <p className="mt-4 text-sm leading-[22px] text-warning">
-                    Dokumen yang menunggu verifikasi tidak ditemukan. Muat
-                    ulang halaman atau periksa data dokumen.
+                    Dokumen izin yang menunggu verifikasi tidak ditemukan.
+                    Muat ulang halaman atau periksa data dokumen.
+                  </p>
+                ) : null}
+                {!pendingBalasan && selected.status === "balasan_diunggah" ? (
+                  <p className="mt-4 text-sm leading-[22px] text-warning">
+                    Surat balasan yang menunggu verifikasi tidak ditemukan.
+                    Muat ulang halaman atau periksa data dokumen.
                   </p>
                 ) : null}
               </div>

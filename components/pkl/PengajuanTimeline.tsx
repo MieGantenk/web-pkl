@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 const steps = [
   {
     label: "Pengajuan",
-    description: "Tempat PKL dan surat izin",
+    description: "Keputusan sekolah dan surat pengajuan",
   },
   {
     label: "Persetujuan",

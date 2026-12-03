@@ -128,7 +128,7 @@ Status canonical ada di `PRD.md` §7. Badge UI memakai warna berikut:
 | `izin_ortu_diunggah` | Izin diunggah | warning | `clock-3` |
 | `pengajuan_terbit` | Surat pengajuan terbit | info | `file-text` |
 | `balasan_diunggah` | Balasan diunggah | warning | `clock-3` |
-| `diterima` | Diterima | success | `check` |
+| `diterima` | Diterima perusahaan | success | `check` |
 | `keberangkatan_terbit` | Surat keberangkatan terbit | success | `file-check` |
 | `berlangsung` | Berlangsung | success | `play` |
 | `penarikan_terbit` | Surat penarikan terbit | info | `file-text` |

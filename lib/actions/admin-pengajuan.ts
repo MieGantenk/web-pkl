@@ -17,6 +17,24 @@ export type PengajuanReviewResult =
   | { ok: true; message: string; warning?: string }
   | { ok: false; message: string; fieldErrors?: Record<string, string> };
 
+const decisionSchema = z
+  .object({
+    pengajuan_id: z
+      .string()
+      .regex(postgresUuidPattern, "Pengajuan tidak valid."),
+    action: z.enum(["terima", "tolak"]),
+    catatan: z.string().trim().max(1000, "Catatan terlalu panjang.").optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.action === "tolak" && !data.catatan) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["catatan"],
+        message: "Alasan penolakan wajib diisi.",
+      });
+    }
+  });
+
 const reviewSchema = z
   .object({
     pengajuan_id: z
@@ -54,6 +72,133 @@ function revalidatePengajuan() {
   revalidatePath("/admin/pengajuan");
   revalidatePath("/admin");
   revalidatePath("/siswa/pengajuan");
+}
+
+export async function decidePengajuanAction(
+  input: unknown,
+): Promise<PengajuanReviewResult> {
+  const auth = await assertAdminAction();
+  if (auth) return auth;
+
+  const parsed = decisionSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: "Periksa kembali keputusan pengajuan.",
+      fieldErrors: fieldErrorsFrom(parsed.error),
+    };
+  }
+
+  const data = parsed.data;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false, message: "Sesi Anda berakhir. Silakan masuk lagi." };
+  }
+
+  const admin = createAdminClient();
+  const { data: pengajuan, error } = await admin
+    .from("pengajuan_pkl")
+    .select("id, status")
+    .eq("id", data.pengajuan_id)
+    .maybeSingle();
+
+  if (error || !pengajuan) {
+    return { ok: false, message: "Pengajuan tidak ditemukan." };
+  }
+
+  const decisionStatuses = [
+    "diajukan",
+    "izin_ortu_terbit",
+    "izin_ortu_diunggah",
+  ] as const;
+
+  if (!decisionStatuses.some((status) => status === pengajuan.status)) {
+    return {
+      ok: false,
+      message: "Pengajuan sudah berubah status. Muat ulang halaman.",
+    };
+  }
+
+  const catatan = data.catatan?.trim() || null;
+  const now = new Date().toISOString();
+
+  if (data.action === "tolak") {
+    const result = await admin
+      .from("pengajuan_pkl")
+      .update({
+        status: "ditolak",
+        alasan_penolakan: catatan,
+        diverifikasi_oleh: user.id,
+        diverifikasi_pada: now,
+      })
+      .eq("id", pengajuan.id)
+      .in("status", [...decisionStatuses])
+      .select("id")
+      .maybeSingle();
+
+    if (result.error || !result.data) {
+      return {
+        ok: false,
+        message: "Pengajuan belum dapat ditolak. Muat ulang halaman.",
+      };
+    }
+
+    await admin.from("log_aktivitas").insert({
+      pengguna_id: user.id,
+      aksi: "reject_pengajuan",
+      entitas: "pengajuan_pkl",
+      entitas_id: pengajuan.id,
+      detail: { catatan },
+    });
+
+    await notifyPengajuan(
+      pengajuan.id,
+      { siswa: "/siswa/pengajuan", ortu: "/ortu" },
+      {
+        judul: "Pengajuan PKL ditolak",
+        pesan: `Pengajuan PKL ditolak: ${catatan}`,
+      },
+    );
+  } else {
+    const result = await issueSuratAction({
+      pengajuan_id: pengajuan.id,
+      jenis: "pengajuan",
+    });
+
+    if (!result.ok) {
+      return { ok: false, message: result.message };
+    }
+
+    await admin.from("log_aktivitas").insert({
+      pengguna_id: user.id,
+      aksi: "approve_pengajuan",
+      entitas: "pengajuan_pkl",
+      entitas_id: pengajuan.id,
+      detail: { surat_id: result.id, nomor_surat: result.nomor },
+    });
+
+    await notifyPengajuan(
+      pengajuan.id,
+      { siswa: "/siswa/pengajuan", ortu: "/ortu" },
+      {
+        judul: "Pengajuan PKL disetujui",
+        pesan: `Pengajuan PKL disetujui. Surat Pengajuan ke perusahaan nomor ${result.nomor} sudah diterbitkan.`,
+      },
+    );
+  }
+
+  revalidatePengajuan();
+  return {
+    ok: true,
+    message:
+      data.action === "terima"
+        ? "Pengajuan disetujui dan Surat Pengajuan diterbitkan."
+        : "Pengajuan ditolak.",
+  };
 }
 
 export async function reviewPengajuanAction(
@@ -97,7 +242,23 @@ export async function reviewPengajuanAction(
       ? "izin_orang_tua_ttd"
       : "surat_balasan_perusahaan";
 
-  if (pengajuan.status !== expectedStatus) {
+  const izinReviewStatuses = [
+    "diajukan",
+    "izin_ortu_terbit",
+    "izin_ortu_diunggah",
+    "pengajuan_terbit",
+    "balasan_diunggah",
+    "diterima",
+    "keberangkatan_terbit",
+    "berlangsung",
+    "penarikan_terbit",
+  ] as const;
+
+  if (
+    (data.jenis === "balasan" && pengajuan.status !== expectedStatus) ||
+    (data.jenis === "izin" &&
+      !izinReviewStatuses.some((status) => status === pengajuan.status))
+  ) {
     return {
       ok: false,
       message: "Pengajuan sudah berubah status. Muat ulang halaman.",
@@ -128,14 +289,13 @@ export async function reviewPengajuanAction(
       : data.action === "revisi"
         ? "revisi"
         : "ditolak";
-  // Menyetujui izin tidak sama dengan menerbitkan surat pengajuan.
-  // Status tetap di izin_ortu_diunggah sampai admin benar-benar menerbitkan
-  // surat pengajuan, agar surat itu tidak dianggap terbit tanpa berkas.
   const nextStatus =
     data.jenis === "izin"
       ? data.action === "setujui"
-        ? "izin_ortu_diunggah"
-        : "izin_ortu_terbit"
+        ? pengajuan.status
+        : pengajuan.status === "izin_ortu_diunggah"
+          ? "izin_ortu_terbit"
+          : pengajuan.status
       : data.action === "setujui"
         ? "diterima"
         : data.action === "revisi"
@@ -162,33 +322,44 @@ export async function reviewPengajuanAction(
     return { ok: false, message: "Dokumen belum dapat diperbarui." };
   }
 
-  const pengajuanResult = await admin
-    .from("pengajuan_pkl")
-    .update({
-      status: nextStatus,
-      guru_pembimbing_id: null,
-      alasan_penolakan:
-        data.action === "tolak" ? catatan : null,
-      diverifikasi_oleh: adminId,
-      diverifikasi_pada: now,
-    })
-    .eq("id", pengajuan.id)
-    .eq("status", expectedStatus)
-    .select("id")
-    .maybeSingle();
+  const shouldUpdateApplication =
+    data.jenis === "balasan" ||
+    (data.jenis === "izin" &&
+      pengajuan.status === "izin_ortu_diunggah" &&
+      data.action === "revisi");
 
-  if (pengajuanResult.error || !pengajuanResult.data) {
-    await admin
-      .from("dokumen")
+  if (shouldUpdateApplication) {
+    const pengajuanResult = await admin
+      .from("pengajuan_pkl")
       .update({
-        status: "menunggu",
-        catatan: null,
-        diverifikasi_oleh: null,
-        diverifikasi_pada: null,
+        status: nextStatus,
+        ...(data.jenis === "balasan"
+          ? {
+              alasan_penolakan:
+                data.action === "tolak" ? catatan : null,
+              diverifikasi_oleh: adminId,
+              diverifikasi_pada: now,
+            }
+          : {}),
       })
-      .eq("id", dokumen.id);
+      .eq("id", pengajuan.id)
+      .eq("status", pengajuan.status)
+      .select("id")
+      .maybeSingle();
 
-    return { ok: false, message: "Pengajuan belum dapat diperbarui." };
+    if (pengajuanResult.error || !pengajuanResult.data) {
+      await admin
+        .from("dokumen")
+        .update({
+          status: "menunggu",
+          catatan: null,
+          diverifikasi_oleh: null,
+          diverifikasi_pada: null,
+        })
+        .eq("id", dokumen.id);
+
+      return { ok: false, message: "Pengajuan belum dapat diperbarui." };
+    }
   }
 
   if (adminId) {
@@ -209,10 +380,8 @@ export async function reviewPengajuanAction(
   }
 
   const nextSuratJenis =
-    data.action === "setujui"
-      ? data.jenis === "izin"
-        ? "pengajuan"
-        : "keberangkatan"
+    data.action === "setujui" && data.jenis === "balasan"
+      ? "keberangkatan"
       : null;
   let nextSurat: Awaited<ReturnType<typeof issueSuratAction>> | null = null;
 
@@ -256,10 +425,8 @@ export async function reviewPengajuanAction(
       { siswa: "/siswa/pengajuan", ortu: "/ortu" },
       data.action === "setujui"
         ? {
-            judul: "Izin orang tua disetujui",
-            pesan: nextSurat?.ok
-              ? `Izin orang tua disetujui. Surat Pengajuan PKL nomor ${nextSurat.nomor} sudah diterbitkan.`
-              : "Izin orang tua disetujui. Surat Pengajuan PKL belum dapat diterbitkan otomatis; admin akan menindaklanjuti.",
+            judul: "Izin orang tua terverifikasi",
+            pesan: "Izin orang tua sudah diverifikasi dan tidak mengubah keputusan pengajuan PKL.",
           }
         : {
             judul: "Izin orang tua perlu diperbaiki",
@@ -278,10 +445,10 @@ export async function reviewPengajuanAction(
         instruktur: "/instruktur/siswa",
       },
       {
-        judul: "Pengajuan PKL diterima",
+        judul: "Perusahaan menerima pengajuan PKL",
         pesan: nextSurat?.ok
-          ? `Pengajuan PKL diterima. Surat Pengantar PKL nomor ${nextSurat.nomor} sudah diterbitkan.`
-          : "Pengajuan PKL diterima. Surat Pengantar PKL belum dapat diterbitkan otomatis; admin akan menindaklanjuti.",
+          ? `Surat balasan disetujui. Surat Pengantar PKL nomor ${nextSurat.nomor} sudah diterbitkan.`
+          : "Surat balasan disetujui. Surat Pengantar PKL belum dapat diterbitkan otomatis; admin akan menindaklanjuti.",
       },
     );
   } else if (data.action === "revisi") {
@@ -323,7 +490,9 @@ export async function reviewPengajuanAction(
     message: nextSurat?.ok
       ? `Dokumen disetujui. Surat berikutnya dengan nomor ${nextSurat.nomor} diterbitkan otomatis.`
       : data.action === "setujui"
-        ? "Dokumen disetujui."
+        ? data.jenis === "izin"
+          ? "Izin orang tua terverifikasi."
+          : "Dokumen disetujui."
         : data.action === "revisi"
           ? "Dokumen dikembalikan untuk revisi."
           : "Pengajuan ditolak.",

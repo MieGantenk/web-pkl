@@ -351,12 +351,6 @@ function suratLockedReason(
   documents: SuratRequirementState,
   schedule: { tanggalSelesai: string | null; today: string },
 ) {
-  if (jenis === "pengajuan" && status === "izin_ortu_diunggah") {
-    return documents.izinVerified
-      ? null
-      : "Menunggu verifikasi izin orang tua bertanda tangan.";
-  }
-
   if (jenis === "keberangkatan" && status === "diterima") {
     return documents.balasanVerified
       ? null
