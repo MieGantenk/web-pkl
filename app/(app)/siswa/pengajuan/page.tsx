@@ -84,6 +84,7 @@ export default async function SiswaPengajuanPage() {
     );
   }
 
+  const studentId = data.siswa.id;
   const pengajuan = data.pengajuan;
   const isDraft = pengajuan?.status === "draft";
   const isOwner = Boolean(pengajuan?.isOwner);
@@ -493,7 +494,7 @@ export default async function SiswaPengajuanPage() {
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center gap-3">
                       <a
-                        href={`/api/surat/${surat.id}/pdf`}
+                        href={`/api/surat/${surat.id}/pdf?siswa=${encodeURIComponent(studentId)}`}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex h-11 items-center text-[13px] font-semibold text-brand-700 hover:text-brand-800"
@@ -501,7 +502,7 @@ export default async function SiswaPengajuanPage() {
                         Lihat
                       </a>
                       <a
-                        href={`/api/surat/${surat.id}/pdf?download=1`}
+                        href={`/api/surat/${surat.id}/pdf?siswa=${encodeURIComponent(studentId)}&download=1`}
                         className="inline-flex h-11 items-center text-[13px] font-semibold text-brand-700 hover:text-brand-800"
                       >
                         Unduh

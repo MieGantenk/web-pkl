@@ -11,10 +11,13 @@ export async function GET(
 ) {
   const { id } = await params;
   const profile = await getCurrentProfile();
+  const url = new URL(request.url);
 
   if (!profile || !profile.aktif) {
     return new Response("Tidak berwenang.", { status: 403 });
   }
+
+  let studentId: string | undefined;
 
   // Admin boleh melihat semua surat. Peran lain hanya surat terbit yang
   // lolos RLS surat_select (siswa sendiri, wali, guru/instruktur terkait).
@@ -22,7 +25,7 @@ export async function GET(
     const supabase = await createClient();
     const { data: surat, error } = await supabase
       .from("surat")
-      .select("id")
+      .select("id, pengajuan_id")
       .eq("id", id)
       .eq("status", "terbit")
       .maybeSingle();
@@ -30,15 +33,60 @@ export async function GET(
     if (error || !surat) {
       return new Response("Tidak berwenang.", { status: 403 });
     }
+
+    if (profile.peran === "siswa") {
+      const { data: student, error: studentError } = await supabase
+        .from("siswa")
+        .select("id")
+        .eq("pengguna_id", profile.id)
+        .eq("aktif", true)
+        .maybeSingle();
+
+      if (studentError || !student) {
+        return new Response("Tidak berwenang.", { status: 403 });
+      }
+
+      studentId = student.id;
+    } else if (profile.peran === "ortu") {
+      studentId = url.searchParams.get("siswa") ?? undefined;
+
+      if (!studentId) {
+        return new Response("Tidak berwenang.", { status: 403 });
+      }
+
+      const { data: relation, error: relationError } = await supabase
+        .from("orang_tua_siswa")
+        .select("siswa_id")
+        .eq("pengguna_id", profile.id)
+        .eq("siswa_id", studentId)
+        .maybeSingle();
+
+      if (relationError || !relation) {
+        return new Response("Tidak berwenang.", { status: 403 });
+      }
+    }
+
+    if (studentId) {
+      const { data: membership, error: membershipError } = await supabase
+        .from("pengajuan_anggota")
+        .select("siswa_id")
+        .eq("pengajuan_id", surat.pengajuan_id)
+        .eq("siswa_id", studentId)
+        .maybeSingle();
+
+      if (membershipError || !membership) {
+        return new Response("Tidak berwenang.", { status: 403 });
+      }
+    }
   }
 
-  const data = await getSuratPdfData(id);
+  const data = await getSuratPdfData(id, studentId);
 
   if (!data) {
     return new Response("Surat tidak ditemukan.", { status: 404 });
   }
 
-  const download = new URL(request.url).searchParams.get("download") === "1";
+  const download = url.searchParams.get("download") === "1";
 
   if (data.surat.filePath) {
     const admin = createAdminClient();

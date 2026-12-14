@@ -233,7 +233,7 @@ export default async function OrtuSuratPage({
                         </p>
                         <div className="mt-4 flex flex-wrap gap-2">
                           <Link
-                            href={`/api/surat/${letter.id}/pdf`}
+                            href={`/api/surat/${letter.id}/pdf?siswa=${encodeURIComponent(child.id)}`}
                             target="_blank"
                             rel="noreferrer"
                             className={buttonVariants({
@@ -249,7 +249,7 @@ export default async function OrtuSuratPage({
                             Lihat
                           </Link>
                           <Link
-                            href={`/api/surat/${letter.id}/pdf?download=1`}
+                            href={`/api/surat/${letter.id}/pdf?siswa=${encodeURIComponent(child.id)}&download=1`}
                             className={buttonVariants({
                               variant: "ghost",
                               size: "sm",

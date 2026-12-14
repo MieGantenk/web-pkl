@@ -51,6 +51,8 @@ export default async function SiswaSuratPage() {
     );
   }
 
+  const studentId = data.student.id;
+
   if (!data.application) {
     return (
       <section className={card}>
@@ -185,7 +187,7 @@ export default async function SiswaSuratPage() {
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2">
                       <Link
-                        href={`/api/surat/${letter.id}/pdf`}
+                        href={`/api/surat/${letter.id}/pdf?siswa=${encodeURIComponent(studentId)}`}
                         target="_blank"
                         rel="noreferrer"
                         className={buttonVariants({
@@ -201,7 +203,7 @@ export default async function SiswaSuratPage() {
                         Lihat
                       </Link>
                       <Link
-                        href={`/api/surat/${letter.id}/pdf?download=1`}
+                        href={`/api/surat/${letter.id}/pdf?siswa=${encodeURIComponent(studentId)}&download=1`}
                         className={buttonVariants({
                           variant: "ghost",
                           size: "sm",

@@ -279,10 +279,10 @@ Keterangan: F = full, C = create/update, R = read, V = verify, self = data sendi
 | ID | Requirement | Acceptance |
 |---|---|---|
 | PJL-01 | Siswa membuat pengajuan + anggota kelompok + guru pembimbing | Minimal 1 siswa; ketua otomatis; guru pembimbing tersimpan di pengajuan |
-| PJL-02 | Sistem menerbitkan surat izin orang tua | PDF bernomor, berkop, ada akreditasi |
+| PJL-02 | Sistem menerbitkan surat izin orang tua | PDF bernomor, berkop, ada akreditasi; untuk pengajuan kelompok, surat yang dibuka siswa/orang tua menampilkan identitas anggota yang bersangkutan |
 | PJL-03 | Siswa upload scan izin bertanda tangan | JPG/PDF, maks 5 MB, preview muncul |
 | PJL-04 | Admin verifikasi izin | Status berubah; catatan revisi tersimpan |
-| PJL-05 | Sistem menerbitkan surat pengajuan | Nomor unik; PDF bisa diunduh |
+| PJL-05 | Sistem menerbitkan surat pengajuan | Nomor unik; PDF bisa diunduh; untuk pengajuan kelompok, surat yang dibuka siswa menampilkan identitas anggota yang bersangkutan |
 | PJL-06 | Siswa upload surat balasan perusahaan | File tersimpan privat; status berubah |
 | PJL-07 | Admin menyetujui/menolak balasan | Status `diterima`/`ditolak`; alasan wajib saat reject |
 | PJL-08 | Timeline status terlihat | Siswa tahu langkah berikutnya |
