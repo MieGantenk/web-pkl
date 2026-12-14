@@ -101,7 +101,7 @@ Aturan:
 - Penomoran surat otomatis.
 - Notifikasi in-app.
 - Audit log.
-- PDF surat + cetak.
+- PDF surat + cetak; surat siswa juga dapat diunduh sebagai DOCX.
 
 ### Ditunda (bukan MVP)
 
@@ -112,7 +112,7 @@ Aturan:
 - PWA/offline.
 - Multi-sekolah (tenant).
 - Import data lama sebagai fitur UI (migrasi dilakukan lewat script).
-- Export Excel/Word (v1.1).
+- Export Excel (v1.1).
 
 ---
 
@@ -279,10 +279,10 @@ Keterangan: F = full, C = create/update, R = read, V = verify, self = data sendi
 | ID | Requirement | Acceptance |
 |---|---|---|
 | PJL-01 | Siswa membuat pengajuan + anggota kelompok + guru pembimbing | Minimal 1 siswa; ketua otomatis; guru pembimbing tersimpan di pengajuan |
-| PJL-02 | Sistem menerbitkan surat izin orang tua | PDF bernomor, berkop, ada akreditasi; untuk pengajuan kelompok, surat yang dibuka siswa/orang tua menampilkan identitas anggota yang bersangkutan |
+| PJL-02 | Sistem menerbitkan surat izin orang tua | PDF dan DOCX bernomor, berkop, ada akreditasi; untuk pengajuan kelompok, surat yang dibuka siswa/orang tua menampilkan identitas anggota yang bersangkutan |
 | PJL-03 | Siswa upload scan izin bertanda tangan | JPG/PDF, maks 5 MB, preview muncul |
 | PJL-04 | Admin verifikasi izin | Status berubah; catatan revisi tersimpan |
-| PJL-05 | Sistem menerbitkan surat pengajuan | Nomor unik; PDF bisa diunduh; untuk pengajuan kelompok, surat yang dibuka siswa menampilkan identitas anggota yang bersangkutan |
+| PJL-05 | Sistem menerbitkan surat pengajuan | Nomor unik dengan format khusus sekolah; PDF dan DOCX bisa diunduh; untuk pengajuan kelompok, surat yang dibuka siswa menampilkan identitas anggota yang bersangkutan |
 | PJL-06 | Siswa upload surat balasan perusahaan | File tersimpan privat; status berubah |
 | PJL-07 | Admin menyetujui/menolak balasan | Status `diterima`/`ditolak`; alasan wajib saat reject |
 | PJL-08 | Timeline status terlihat | Siswa tahu langkah berikutnya |
@@ -478,7 +478,7 @@ Mengacu ke `DESIGN.md`:
 |---|---|---|
 | **0. Fondasi** | Next.js, Supabase, auth, role, RLS, AppShell, token | 1–2 minggu |
 | **1. MVP** | Master data, pengajuan, surat, jurnal, mutaba'ah, verifikasi, dashboard, penarikan | 6–8 minggu |
-| **1.1** | Penilaian, sertifikat, QR, email/WA | 3–4 minggu |
+| **1.1** | Penilaian, sertifikat, QR, email/WA, export Excel | 3–4 minggu |
 | **2. Lanjutan** | PWA/offline, multi-sekolah, analytics | sesuai kebutuhan |
 
 ---

@@ -507,6 +507,14 @@ export default async function SiswaPengajuanPage() {
                       >
                         Unduh
                       </a>
+                      {surat.status === "terbit" ? (
+                        <a
+                          href={`/api/surat/${surat.id}/docx`}
+                          className="inline-flex h-11 items-center text-[13px] font-semibold text-brand-700 hover:text-brand-800"
+                        >
+                          Unduh Word
+                        </a>
+                      ) : null}
                       <SuratBadge status={surat.status} />
                     </div>
                   </li>

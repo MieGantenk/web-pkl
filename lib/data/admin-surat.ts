@@ -724,6 +724,17 @@ export const getSuratKelengkapan = cache(
         return matchesStatus && (!term || haystack.includes(term));
       });
 
+    rows.sort((a, b) => {
+      const aReady = Object.values(a.cells).some(
+        (cell) => cell.state === "siap",
+      );
+      const bReady = Object.values(b.cells).some(
+        (cell) => cell.state === "siap",
+      );
+
+      return Number(bReady) - Number(aReady);
+    });
+
     return { rows, total: rows.length };
   },
 );

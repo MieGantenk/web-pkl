@@ -202,6 +202,8 @@ const styles = StyleSheet.create({
   dudiSignatureColumn: { width: "33%" },
 });
 
+const preserveWholeWords = (word: string) => [word];
+
 function Field({
   label,
   value,
@@ -377,7 +379,12 @@ export function SuratDocument({ data }: { data: SuratPdfData }) {
                 <View style={styles.sectionGap} />
                 <Text>Dengan Hormat,</Text>
                 <View style={styles.sectionGap} />
-                <Text style={styles.paragraph}>{body.paragraphs[0]}</Text>
+                <Text
+                  style={styles.paragraph}
+                  hyphenationCallback={preserveWholeWords}
+                >
+                  {body.paragraphs[0]}
+                </Text>
                 <Text style={[styles.paragraph, styles.indented]}>
                   Saya yang bertandatangan di bawah ini :
                 </Text>
@@ -388,7 +395,12 @@ export function SuratDocument({ data }: { data: SuratPdfData }) {
                   order="jurusan-first"
                 />
                 <View style={styles.sectionGap} />
-                <Text style={styles.paragraph}>{body.paragraphs[1]}</Text>
+                <Text
+                  style={styles.paragraph}
+                  hyphenationCallback={preserveWholeWords}
+                >
+                  {body.paragraphs[1]}
+                </Text>
               </>
             ) : null}
 
@@ -399,7 +411,9 @@ export function SuratDocument({ data }: { data: SuratPdfData }) {
                 <Field label="Alamat" value="" labelWidth={108} />
                 <Field label="No. HP" value="" labelWidth={108} />
                 <View style={styles.sectionGap} />
-                <Text>{body.paragraphs[0]}</Text>
+                <Text hyphenationCallback={preserveWholeWords}>
+                  {body.paragraphs[0]}
+                </Text>
                 <StudentFields data={data} labelWidth={102} />
                 <View style={styles.sectionGap} />
                 <Text style={styles.paragraph}>
@@ -420,8 +434,18 @@ export function SuratDocument({ data }: { data: SuratPdfData }) {
                   showDateRange
                 />
                 <View style={styles.sectionGap} />
-                <Text style={styles.paragraph}>{body.paragraphs[1]}</Text>
-                <Text style={styles.paragraph}>{body.paragraphs[2]}</Text>
+                <Text
+                  style={styles.paragraph}
+                  hyphenationCallback={preserveWholeWords}
+                >
+                  {body.paragraphs[1]}
+                </Text>
+                <Text
+                  style={styles.paragraph}
+                  hyphenationCallback={preserveWholeWords}
+                >
+                  {body.paragraphs[2]}
+                </Text>
               </>
             ) : null}
 
@@ -441,17 +465,35 @@ export function SuratDocument({ data }: { data: SuratPdfData }) {
                 <Text>Dengan ini menerangkan bahwa:</Text>
                 <StudentFields data={data} />
                 <View style={styles.sectionGap} />
-                <Text style={styles.paragraph}>{body.paragraphs[0]}</Text>
+                <Text
+                  style={styles.paragraph}
+                  hyphenationCallback={preserveWholeWords}
+                >
+                  {body.paragraphs[0]}
+                </Text>
                 <PlacementFields
                   data={data}
                   labelWidths={[76, 96, 108]}
                 />
                 <View style={styles.sectionGap} />
-                <Text style={styles.paragraph}>
+                <Text
+                  style={styles.paragraph}
+                  hyphenationCallback={preserveWholeWords}
+                >
                   {body.paragraphs[1]} {dateRange}.
                 </Text>
-                <Text style={styles.paragraph}>{body.paragraphs[2]}</Text>
-                <Text style={styles.paragraph}>{body.paragraphs[3]}</Text>
+                <Text
+                  style={styles.paragraph}
+                  hyphenationCallback={preserveWholeWords}
+                >
+                  {body.paragraphs[2]}
+                </Text>
+                <Text
+                  style={styles.paragraph}
+                  hyphenationCallback={preserveWholeWords}
+                >
+                  {body.paragraphs[3]}
+                </Text>
               </>
             ) : null}
 
@@ -508,8 +550,18 @@ export function SuratDocument({ data }: { data: SuratPdfData }) {
                   labelWidth={96}
                   indent={36}
                 />
-                <Text style={styles.paragraph}>{body.paragraphs[0]}</Text>
-                <Text style={styles.paragraph}>{body.paragraphs[1]}</Text>
+                <Text
+                  style={styles.paragraph}
+                  hyphenationCallback={preserveWholeWords}
+                >
+                  {body.paragraphs[0]}
+                </Text>
+                <Text
+                  style={styles.paragraph}
+                  hyphenationCallback={preserveWholeWords}
+                >
+                  {body.paragraphs[1]}
+                </Text>
               </>
             ) : null}
 
@@ -601,7 +653,11 @@ export function SuratDocument({ data }: { data: SuratPdfData }) {
             <View style={styles.sectionGap} />
 
             {body.paragraphs.map((paragraph) => (
-              <Text key={paragraph} style={styles.paragraph}>
+              <Text
+                key={paragraph}
+                style={styles.paragraph}
+                hyphenationCallback={preserveWholeWords}
+              >
                 {paragraph}
               </Text>
             ))}

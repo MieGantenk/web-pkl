@@ -418,7 +418,7 @@ Surat
 ```
 
 - **Surat Sekolah**: terbitkan surat per pengajuan; admin dapat mengunggah PDF/DOCX/JPG/PNG pengganti. Berkas yang diunggah tampil di role siswa.
-- **Kelengkapan**: matriks siswa × jenis surat. Status: terbit, siap, atau terkunci; jenis surat mengikuti alur PKL dan status pengajuan.
+- **Kelengkapan**: matriks siswa × jenis surat. Status: terbit, siap, atau terkunci; jenis surat mengikuti alur PKL dan status pengajuan. Pengajuan yang memiliki surat siap diterbitkan tampil lebih dulu.
 - **Surat dari Siswa**: daftar dokumen unggahan siswa, filter jenis/status, lihat/unduh, dan tautan tinjau pengajuan.
 - Jenis surat menjadi filter di tab Surat Sekolah, bukan tab terpisah.
 

@@ -22,9 +22,26 @@ export function Topbar({
   const pathname = usePathname();
   const title = getPageTitle(role, pathname);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
   const [open, setOpen] = useState(false);
   const initial =
     profile.nama_lengkap.trim().charAt(0).toUpperCase() || "S";
+
+  const closeDrawer = () => {
+    const dialog = dialogRef.current;
+
+    if (!dialog?.open) {
+      setOpen(false);
+      return;
+    }
+
+    dialog.dataset.closing = "true";
+    setOpen(false);
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+    }
+    closeTimerRef.current = window.setTimeout(() => dialog.close(), 320);
+  };
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -34,10 +51,6 @@ export function Topbar({
       dialog.showModal();
     }
 
-    if (!open && dialog.open) {
-      dialog.close();
-    }
-
     document.body.style.overflow = open ? "hidden" : "";
 
     return () => {
@@ -45,12 +58,30 @@ export function Topbar({
     };
   }, [open]);
 
+  useEffect(
+    () => () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    },
+    [],
+  );
+
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-border bg-canvas px-4 sm:px-6 md:h-16 lg:px-8">
       <div className="flex min-w-0 items-center gap-2">
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            if (closeTimerRef.current !== null) {
+              window.clearTimeout(closeTimerRef.current);
+              closeTimerRef.current = null;
+            }
+            if (dialogRef.current) {
+              delete dialogRef.current.dataset.closing;
+            }
+            setOpen(true);
+          }}
           aria-label="Buka menu"
           aria-expanded={open}
           aria-controls="mobile-menu"
@@ -94,20 +125,36 @@ export function Topbar({
         id="mobile-menu"
         ref={dialogRef}
         aria-label="Menu navigasi"
-        onClose={() => setOpen(false)}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) {
-            setOpen(false);
+        onClose={() => {
+          if (closeTimerRef.current !== null) {
+            window.clearTimeout(closeTimerRef.current);
+            closeTimerRef.current = null;
+          }
+          delete dialogRef.current?.dataset.closing;
+          setOpen(false);
+        }}
+        onTransitionEnd={(event) => {
+          if (
+            event.target === event.currentTarget &&
+            event.propertyName === "transform" &&
+            event.currentTarget.dataset.closing === "true"
+          ) {
+            event.currentTarget.close();
           }
         }}
-        className="app-drawer fixed inset-y-0 left-0 m-0 h-dvh w-[280px] max-w-[85vw] border-0 bg-sidebar p-0 text-sidebar-text"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            closeDrawer();
+          }
+        }}
+        className="app-drawer fixed inset-y-0 left-0 m-0 w-[280px] max-w-[85vw] border-0 bg-sidebar p-0 text-sidebar-text"
       >
         <SidebarContent
           role={role}
           profile={profile}
           scope="mobile"
-          onNavigate={() => setOpen(false)}
-          onClose={() => setOpen(false)}
+          onNavigate={closeDrawer}
+          onClose={closeDrawer}
         />
       </dialog>
     </header>

@@ -7,6 +7,7 @@ import {
   CalendarDays,
   Download,
   Eye,
+  FileDown,
   FileText,
   Upload,
 } from "lucide-react";
@@ -216,6 +217,22 @@ export default async function SiswaSuratPage() {
                         />
                         Unduh
                       </Link>
+                      {letter.status === "terbit" ? (
+                        <Link
+                          href={`/api/surat/${letter.id}/docx`}
+                          className={buttonVariants({
+                            variant: "ghost",
+                            size: "sm",
+                          })}
+                        >
+                          <FileDown
+                            className="size-4"
+                            strokeWidth={1.75}
+                            aria-hidden
+                          />
+                          Word
+                        </Link>
+                      ) : null}
                       {jenis === "izin_orang_tua" &&
                       data.application?.status === "izin_ortu_terbit" ? (
                         <Link
