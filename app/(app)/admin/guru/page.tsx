@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { EmptyState } from "@/components/pkl/EmptyState";
+import { KetuaProdiButton } from "@/components/pkl/KetuaProdiButton";
 import { AkunBadge } from "@/components/pkl/StatusBadge";
 import { buttonVariants } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -78,7 +79,7 @@ export default async function AdminGuruPage({
             Data guru
           </h1>
           <p className="mt-2 max-w-[60ch] text-base leading-[26px] text-ink-soft">
-            Kelola guru pembimbing, jurusan, dan akun login PKL.
+            Kelola guru, jurusan, akun, dan penunjukan Ketua Prodi RPL/DKV.
           </p>
         </div>
 
@@ -202,18 +203,30 @@ export default async function AdminGuruPage({
                     <td className="px-4 py-3">
                       <AkunBadge aktif={row.aktif} />
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      <Link
-                        href={`/admin/guru/${row.id}`}
-                        className="inline-flex h-11 items-center justify-end gap-1.5 px-2 text-sm font-semibold text-brand-700 underline-offset-4 hover:text-brand-800 hover:underline"
-                      >
-                        Lihat
-                        <ArrowRight
-                          className="size-4"
-                          strokeWidth={1.75}
-                          aria-hidden
-                        />
-                      </Link>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-2">
+                        {row.jurusanKode === "RPL" ||
+                        row.jurusanKode === "DKV" ? (
+                          <KetuaProdiButton
+                            id={row.id}
+                            nama={row.nama}
+                            jurusan={row.jurusanKode}
+                            ketuaProdi={row.ketuaProdi}
+                            aktif={row.aktif}
+                          />
+                        ) : null}
+                        <Link
+                          href={`/admin/guru/${row.id}`}
+                          className="inline-flex h-11 items-center justify-end gap-1.5 px-2 text-sm font-semibold text-brand-700 underline-offset-4 hover:text-brand-800 hover:underline"
+                        >
+                          Lihat
+                          <ArrowRight
+                            className="size-4"
+                            strokeWidth={1.75}
+                            aria-hidden
+                          />
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -224,45 +237,59 @@ export default async function AdminGuruPage({
           <ul className="mt-4 space-y-3 md:hidden">
             {data.rows.map((row) => (
               <li key={row.id}>
-                <Link
-                  href={`/admin/guru/${row.id}`}
-                  className="group block rounded-md border border-border bg-surface p-4 shadow-xs transition-colors duration-[var(--m-fast)] hover:border-border-strong"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-base font-semibold text-ink">
-                        {row.nama}
-                      </p>
-                      <p className="mt-1 text-[13px] leading-[18px] text-muted tabular-nums">
-                        NIP {row.nip ?? "—"}
-                        {row.nuptk ? ` · NUPTK ${row.nuptk}` : ""}
-                      </p>
-                      {row.jurusanNama ? (
-                        <p className="mt-0.5 text-[13px] leading-[18px] text-muted">
-                          {row.jurusanNama}
+                <article className="rounded-md border border-border bg-surface p-4 shadow-xs">
+                  <Link
+                    href={`/admin/guru/${row.id}`}
+                    className="group block transition-colors duration-[var(--m-fast)]"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-base font-semibold text-ink">
+                          {row.nama}
                         </p>
-                      ) : null}
+                        <p className="mt-1 text-[13px] leading-[18px] text-muted tabular-nums">
+                          NIP {row.nip ?? "—"}
+                          {row.nuptk ? ` · NUPTK ${row.nuptk}` : ""}
+                        </p>
+                        {row.jurusanNama ? (
+                          <p className="mt-0.5 text-[13px] leading-[18px] text-muted">
+                            {row.jurusanNama}
+                          </p>
+                        ) : null}
+                      </div>
+                      <ArrowRight
+                        className="mt-1 size-4 shrink-0 text-muted transition-transform duration-[var(--m-fast)] group-hover:translate-x-0.5"
+                        strokeWidth={1.75}
+                        aria-hidden
+                      />
                     </div>
-                    <ArrowRight
-                      className="mt-1 size-4 shrink-0 text-muted transition-transform duration-[var(--m-fast)] group-hover:translate-x-0.5"
-                      strokeWidth={1.75}
-                      aria-hidden
-                    />
-                  </div>
 
-                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <AkunBadge aktif={row.aktif} />
-                    <span className="text-[12px] leading-4 text-muted">
-                      {row.bimbinganCount > 0
-                        ? `${row.bimbinganCount} siswa bimbingan`
-                        : "Belum ada bimbingan"}
-                    </span>
-                  </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+                      <AkunBadge aktif={row.aktif} />
+                      <span className="text-[12px] leading-4 text-muted">
+                        {row.bimbinganCount > 0
+                          ? `${row.bimbinganCount} siswa bimbingan`
+                          : "Belum ada bimbingan"}
+                      </span>
+                    </div>
 
-                  <p className="mt-3 text-[12px] leading-4 text-muted">
-                    @{row.username}
-                  </p>
-                </Link>
+                    <p className="mt-3 text-[12px] leading-4 text-muted">
+                      @{row.username}
+                    </p>
+                  </Link>
+                  {row.jurusanKode === "RPL" ||
+                  row.jurusanKode === "DKV" ? (
+                    <div className="mt-3 flex justify-end border-t border-border pt-3">
+                      <KetuaProdiButton
+                        id={row.id}
+                        nama={row.nama}
+                        jurusan={row.jurusanKode}
+                        ketuaProdi={row.ketuaProdi}
+                        aktif={row.aktif}
+                      />
+                    </div>
+                  ) : null}
+                </article>
               </li>
             ))}
           </ul>

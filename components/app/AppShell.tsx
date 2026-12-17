@@ -33,7 +33,7 @@ export function AppShell({
         >
           {children}
         </main>
-        <BottomNav role={profile.peran} />
+        <BottomNav role={profile.peran} profile={profile} />
       </div>
 
       <NavigationLoadingOverlay />

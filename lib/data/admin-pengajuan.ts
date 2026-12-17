@@ -89,7 +89,6 @@ export type AdminPengajuanQueue = {
   page: number;
   pageSize: number;
   pageCount: number;
-  pendingPengajuan: number;
   pendingIzin: number;
   pendingBalasan: number;
   selected: PengajuanAdminDetail | null;
@@ -161,8 +160,6 @@ async function getApplicationsNeedingAction(
       .from("pengajuan_pkl")
       .select("id")
       .in("status", [
-        "diajukan",
-        "izin_ortu_terbit",
         "izin_ortu_diunggah",
         "balasan_diunggah",
       ]),
@@ -237,20 +234,11 @@ export const getAdminPengajuanQueue = cache(
     const [
       searchIds,
       actionIds,
-      pengajuanCountResult,
       izinCountResult,
       balasanCountResult,
     ] = await Promise.all([
       searchPromise,
       actionIdsPromise,
-      admin
-        .from("pengajuan_pkl")
-        .select("id", { count: "exact", head: true })
-        .in("status", [
-          "diajukan",
-          "izin_ortu_terbit",
-          "izin_ortu_diunggah",
-        ]),
       admin
         .from("dokumen")
         .select("id", { count: "exact", head: true })
@@ -263,7 +251,6 @@ export const getAdminPengajuanQueue = cache(
     ]);
 
     if (
-      pengajuanCountResult.error ||
       izinCountResult.error ||
       balasanCountResult.error
     ) {
@@ -283,6 +270,7 @@ export const getAdminPengajuanQueue = cache(
         "id, status, created_at, dibuat_oleh, perusahaan:perusahaan_id(nama, kota), periode:periode_id(nama)",
         { count: "exact" },
       )
+      .not("status", "in", "(diajukan,izin_ortu_terbit)")
       .order("created_at", { ascending: false })
       .range((page - 1) * pageSize, page * pageSize - 1);
 
@@ -294,7 +282,6 @@ export const getAdminPengajuanQueue = cache(
           page,
           pageSize,
           pageCount: 1,
-          pendingPengajuan: pengajuanCountResult.count ?? 0,
           pendingIzin: izinCountResult.count ?? 0,
           pendingBalasan: balasanCountResult.count ?? 0,
           selected: params.selectedId
@@ -370,7 +357,6 @@ export const getAdminPengajuanQueue = cache(
       page,
       pageSize,
       pageCount: Math.max(1, Math.ceil(total / pageSize)),
-      pendingPengajuan: pengajuanCountResult.count ?? 0,
       pendingIzin: izinCountResult.count ?? 0,
       pendingBalasan: balasanCountResult.count ?? 0,
       selected,
@@ -388,6 +374,7 @@ async function getAdminPengajuanDetail(
       "id, status, alasan_penolakan, catatan, tanggal_mulai, tanggal_selesai, created_at, dibuat_oleh, perusahaan:perusahaan_id(id, nama, kota), periode:periode_id(id, nama, tahun_ajaran)",
     )
     .eq("id", pengajuanId)
+    .not("status", "in", "(diajukan,izin_ortu_terbit)")
     .maybeSingle();
 
   if (error) {

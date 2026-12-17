@@ -584,6 +584,14 @@ Jurnal Anak                              Fauzi · Farel · NIS 20240001
 - Foto dibuka di tab baru; jika tidak tersedia, tampilkan peringatan.
 - Di HP: satu kolom; kartu jurnal menjadi unit utama.
 
+### 3.16 Pengajuan Ketua Prodi — `/guru/pengajuan`
+
+- Hanya terlihat di navigasi guru yang ditetapkan Admin sebagai Ketua Prodi RPL/DKV.
+- Antrean menampilkan pengajuan siswa pada jurusannya saja; detail memuat perusahaan, alamat, kontak, periode, dan anggota kelompok.
+- Tombol terima menerbitkan Surat Izin Orang Tua dan Surat Pengajuan bernomor dalam satu transaksi. Tombol tolak mewajibkan alasan; siswa dapat mengajukan tempat baru.
+- Desktop memakai split list-detail. Di HP, detail menggantikan antrean dan menyediakan tombol kembali.
+- Tidak ada tombol keputusan awal di halaman Admin.
+
 ---
 
 ## 4. Responsif

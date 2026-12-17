@@ -80,8 +80,6 @@ export const getAdminDashboard = cache(
         .from("pengajuan_pkl")
         .select("id", { count: "exact", head: true })
         .in("status", [
-          "diajukan",
-          "izin_ortu_terbit",
           "izin_ortu_diunggah",
           "balasan_diunggah",
         ]),

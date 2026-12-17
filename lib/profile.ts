@@ -6,4 +6,5 @@ export type Profile = {
   peran: Role;
   avatar_url: string | null;
   aktif: boolean;
+  ketua_prodi: boolean;
 };

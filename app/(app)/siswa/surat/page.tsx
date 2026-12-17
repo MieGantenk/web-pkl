@@ -145,8 +145,8 @@ export default async function SiswaSuratPage() {
             Surat tersedia
           </h2>
           <p className="mt-1 text-sm text-muted">
-            Surat yang belum terbit akan muncul di sini setelah admin
-            menerbitkannya.
+            Surat awal terbit otomatis setelah pengajuan disetujui Ketua Prodi;
+            surat berikutnya mengikuti tahap PKL.
           </p>
         </div>
 

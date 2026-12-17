@@ -75,7 +75,7 @@ export default async function AdminHomePage() {
 
   const queueCards = [
     {
-      label: "Perlu disetujui",
+      label: "Dokumen perlu ditinjau",
       count: data.queues.persetujuan,
       href: "/admin/pengajuan",
       action: "Lihat antrean",

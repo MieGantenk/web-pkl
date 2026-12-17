@@ -10,7 +10,7 @@ import { ChevronDown, LogOut, X } from "lucide-react";
 import { logoutAction } from "@/lib/actions/auth";
 import { isNavActive } from "@/lib/nav-utils";
 import {
-  navigation,
+  getRoleNavigation,
   roleHome,
   roleLabels,
   type Role,
@@ -33,9 +33,10 @@ export function SidebarContent({
 }) {
   const pathname = usePathname();
   const reduce = useReducedMotion();
+  const items = getRoleNavigation(role, profile.ketua_prodi);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const activeGroup =
-    navigation[role].find((item) =>
+    items.find((item) =>
       item.children?.some((child) => isNavActive(pathname, child.href, role)),
     )?.href ?? null;
   const visibleGroup = openGroup ?? activeGroup;
@@ -109,7 +110,7 @@ export function SidebarContent({
           </p>
 
           <ul className="space-y-1">
-            {navigation[role].map((item) => {
+            {items.map((item) => {
               const hasChildren = Boolean(item.children?.length);
               const hasActiveChild =
                 item.children?.some((child) =>

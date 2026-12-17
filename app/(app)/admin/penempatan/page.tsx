@@ -508,7 +508,7 @@ export default async function AdminPenempatanPage({
               description={
                 hasFilter
                   ? "Ubah kata kunci atau filter, lalu coba lagi."
-                  : "Penempatan akan muncul setelah pengajuan siswa diterima dan disetujui admin."
+                  : "Penempatan akan muncul setelah pengajuan siswa diterima Ketua Prodi dan disetujui admin."
               }
               action={
                 hasFilter ? (

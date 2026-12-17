@@ -66,8 +66,8 @@ Satu aplikasi, lima role, satu alur dari pengajuan sampai penarikan.
 
 | Role | Deskripsi | Login | Akses utama |
 |---|---|---|---|
-| **Admin** | Tata usaha / admin PKL | Ya | Semua data, persetujuan, surat, pengaturan |
-| **Guru** | Guru pembimbing | Ya | Siswa bimbingan, verifikasi jurnal langkah 1, tugas |
+| **Admin** | Tata usaha / admin PKL | Ya | Semua data, penunjukan Ketua Prodi, verifikasi dokumen, surat, pengaturan |
+| **Guru** | Guru pembimbing; guru yang ditetapkan admin sebagai Ketua Prodi memiliki wewenang tambahan untuk pengajuan jurusannya | Ya | Siswa bimbingan, verifikasi jurnal langkah 1, tugas; Ketua Prodi RPL/DKV meninjau pengajuan tempat |
 | **Siswa** | Peserta PKL | Ya | Pengajuan, jurnal, mutaba'ah, surat, profil |
 | **Instruktur** | Pembimbing perusahaan | Ya | Siswa di perusahaannya, verifikasi jurnal langkah 2, penilaian |
 | **Orang tua** | Orang tua/wali | Ya | Data anak, jurnal, mutaba'ah, surat |
@@ -124,9 +124,9 @@ Aturan:
 |---|---|---|---|
 | 1 | Siswa | Buat pengajuan: perusahaan, periode, anggota kelompok | `draft` |
 | 2 | Siswa | Kirim pengajuan | `diajukan` |
-| 3 | Admin | Terima atau tolak pengajuan; penerimaan menerbitkan Surat Pengajuan ke perusahaan | `pengajuan_terbit` / `ditolak` |
-| 4 | Sistem/Admin | Terbitkan surat izin orang tua secara terpisah | Tidak mengubah status pengajuan |
-| 5 | Siswa | Unduh izin, minta TTD orang tua, lalu upload scan | Status pengajuan tetap |
+| 3 | Ketua Prodi sesuai jurusan siswa | Periksa kelayakan tempat, lalu terima atau tolak pengajuan | `pengajuan_terbit` / `ditolak` |
+| 4 | Sistem | Saat pengajuan diterima, terbitkan Surat Izin Orang Tua dan Surat Pengajuan ke perusahaan secara otomatis | `pengajuan_terbit` |
+| 5 | Siswa | Unduh izin, minta tanda tangan orang tua, lalu unggah scan | Status pengajuan tetap |
 | 6 | Admin | Verifikasi scan izin orang tua secara terpisah | Status pengajuan tetap |
 | 7 | Siswa | Serahkan Surat Pengajuan ke perusahaan | — |
 | 8 | Siswa | Upload surat balasan perusahaan | `balasan_diunggah` |
@@ -134,12 +134,14 @@ Aturan:
 
 Aturan:
 
-- Keputusan admin atas pengajuan tidak menunggu surat izin atau verifikasi orang tua.
-- Surat izin orang tua tetap tersedia sebagai dokumen terpisah dan tidak mengubah status pengajuan.
+- Setiap jurusan RPL dan DKV memiliki maksimal satu Ketua Prodi yang ditetapkan Admin dari halaman Data Guru.
+- Ketua Prodi hanya dapat memutus pengajuan yang dibuat siswa dari jurusannya; Admin tidak memutus pengajuan awal dari halaman pengajuan.
+- Keputusan Ketua Prodi tidak menunggu surat izin atau verifikasi orang tua.
+- Surat izin orang tua dan Surat Pengajuan terbit otomatis setelah pengajuan diterima; verifikasi scan tanda tangan tetap terpisah dan tidak mengubah status pengajuan.
 - Jika scan izin perlu diperbaiki admin, dokumen berstatus `revisi`; siswa upload ulang.
 - Jika perusahaan menolak, status pengajuan `ditolak` + alasan; siswa bisa ajukan ulang (pengajuan baru).
 - Jika file surat balasan tidak valid, dokumen berstatus `revisi`; status pengajuan kembali `pengajuan_terbit`; siswa upload ulang.
-- Alasan wajib diisi saat admin menolak pengajuan awal atau surat balasan perusahaan.
+- Alasan wajib diisi saat Ketua Prodi menolak pengajuan awal atau Admin menolak surat balasan perusahaan.
 - Satu siswa hanya boleh punya satu pengajuan aktif.
 
 ### Tahap 2 — Persetujuan & keberangkatan
@@ -190,10 +192,10 @@ Aturan:
 | Kode | Label UI | Tahap | Aksi berikutnya | Badge |
 |---|---|---|---|---|
 | `draft` | Belum diajukan | 1 | Siswa kirim | Netral |
-| `diajukan` | Diajukan | 1 | Admin menerima/menolak | Info |
-| `izin_ortu_terbit` | Izin orang tua terbit | 1 | Siswa upload TTD; keputusan pengajuan tetap oleh admin | Info |
-| `izin_ortu_diunggah` | Izin diunggah | 1 | Admin memeriksa izin secara terpisah | Warning |
-| `pengajuan_terbit` | Surat pengajuan terbit | 1 | Siswa serahkan ke perusahaan | Info |
+| `diajukan` | Diajukan | 1 | Ketua Prodi menerima/menolak | Info |
+| `izin_ortu_terbit` | Izin orang tua terbit | 1 | Status lama; menunggu keputusan Ketua Prodi | Info |
+| `izin_ortu_diunggah` | Izin diunggah | 1 | Status lama; Ketua Prodi memutuskan, Admin memeriksa scan | Warning |
+| `pengajuan_terbit` | Surat pengajuan terbit | 1 | Unduh kedua surat; tanda tangani izin dan serahkan surat pengajuan | Info |
 | `balasan_diunggah` | Balasan diunggah | 1 | Admin tinjau | Warning |
 | `diterima` | Diterima perusahaan | 2 | Admin terbitkan keberangkatan | Success |
 | `keberangkatan_terbit` | Surat keberangkatan terbit | 2 | Data lama; admin tandai PKL mulai | Success |
@@ -217,7 +219,8 @@ Aturan:
 
 ### 7.5 Transisi yang diizinkan
 
-- Hanya admin yang boleh menyetujui surat balasan dan menerbitkan surat.
+- Hanya Admin yang boleh menyetujui surat balasan dan menerbitkan surat selain dua surat yang otomatis terbit saat Ketua Prodi menerima pengajuan.
+- Hanya Ketua Prodi yang ditetapkan untuk RPL/DKV yang boleh menerima atau menolak pengajuan awal jurusannya.
 - Hanya guru yang boleh verifikasi langkah 1.
 - Hanya instruktur yang boleh verifikasi langkah 2.
 - Siswa tidak boleh mengubah status selain kirim/unggah.
@@ -233,7 +236,7 @@ Aturan:
 | Master siswa/guru/jurusan/perusahaan | F | R assigned | — | R assigned | R child |
 | Instruktur | F | R assigned | — | R self | — |
 | Orang tua | F | — | R self | — | R self |
-| Pengajuan PKL | F + setujui | R assigned | C + R own | R assigned | R child |
+| Pengajuan PKL | F (tanpa keputusan awal) | R assigned; Ketua Prodi RPL/DKV memutus pengajuan jurusannya | C + R own | R assigned | R child |
 | Surat | F + issue | R assigned | R own | R assigned | R child |
 | Dokumen | F + verify | R assigned | C + R own | R assigned | R child |
 | Jurnal | R all | V step 1 | C + R own | V step 2 | R child |
@@ -281,10 +284,10 @@ Keterangan: F = full, C = create/update, R = read, V = verify, self = data sendi
 | ID | Requirement | Acceptance |
 |---|---|---|
 | PJL-01 | Siswa membuat pengajuan + anggota kelompok; admin menetapkan guru pembimbing | Minimal 1 siswa; ketua otomatis; siswa tidak memilih guru; admin menetapkan guru pada penempatan |
-| PJL-02 | Sistem menerbitkan surat izin orang tua sebagai dokumen terpisah | PDF bernomor, berkop, ada akreditasi; penerbitan/verifikasi tidak menentukan penerimaan pengajuan |
+| PJL-02 | Sistem menerbitkan surat izin orang tua dan Surat Pengajuan otomatis setelah Ketua Prodi menyetujui pengajuan | Kedua surat bernomor, berkop, ada akreditasi, tampil untuk siswa; kegagalan penerbitan membatalkan seluruh keputusan |
 | PJL-03 | Siswa upload scan izin bertanda tangan | JPG/PDF, maks 5 MB, preview muncul |
 | PJL-04 | Admin verifikasi izin | Status dokumen berubah; catatan revisi tersimpan; status pengajuan tidak berubah |
-| PJL-05 | Admin menerima/menolak pengajuan siswa | Terima menerbitkan Surat Pengajuan bernomor dan mengubah status menjadi `pengajuan_terbit`; tolak memerlukan alasan dan mengubah status menjadi `ditolak` |
+| PJL-05 | Ketua Prodi RPL/DKV menerima/menolak pengajuan siswa sesuai jurusan | Terima atomik menerbitkan kedua surat bernomor dan mengubah status menjadi `pengajuan_terbit`; tolak memerlukan alasan dan mengubah status menjadi `ditolak` |
 | PJL-06 | Siswa upload surat balasan perusahaan | File tersimpan privat; status berubah |
 | PJL-07 | Admin menyetujui/menolak balasan | Status `diterima`/`ditolak`; alasan wajib saat reject |
 | PJL-08 | Timeline status terlihat | Siswa tahu langkah berikutnya |

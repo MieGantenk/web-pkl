@@ -12,6 +12,8 @@ export type GuruListItem = {
   nuptk: string | null;
   jabatan: string | null;
   jurusanNama: string | null;
+  jurusanKode: string | null;
+  ketuaProdi: boolean;
   nama: string;
   username: string;
   aktif: boolean;
@@ -123,7 +125,7 @@ export async function getGuruList(params: {
   let query = admin
     .from("guru")
     .select(
-      "id, nip, nuptk, jabatan, pengguna:pengguna_id!inner(nama_lengkap, username, aktif), jurusan:jurusan_id(nama)",
+      "id, nip, nuptk, jabatan, ketua_prodi, pengguna:pengguna_id!inner(nama_lengkap, username, aktif), jurusan:jurusan_id(nama, kode)",
       { count: "exact" },
     )
     .order("nama_lengkap", { referencedTable: "pengguna", ascending: true })
@@ -189,6 +191,8 @@ export async function getGuruList(params: {
       nuptk: row.nuptk,
       jabatan: row.jabatan,
       jurusanNama: row.jurusan?.nama ?? null,
+      jurusanKode: row.jurusan?.kode?.toUpperCase() ?? null,
+      ketuaProdi: row.ketua_prodi,
       nama: row.pengguna?.nama_lengkap ?? "Tanpa nama",
       username: row.pengguna?.username ?? "—",
       aktif: row.pengguna?.aktif ?? false,

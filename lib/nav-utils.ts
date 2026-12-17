@@ -1,4 +1,8 @@
-import { navigation, roleHome, type Role } from "@/lib/navigation";
+import {
+  getRoleNavigation,
+  roleHome,
+  type Role,
+} from "@/lib/navigation";
 
 export function isNavActive(pathname: string, href: string, role: Role) {
   if (href === roleHome[role]) {
@@ -8,8 +12,12 @@ export function isNavActive(pathname: string, href: string, role: Role) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function getPageTitle(role: Role, pathname: string) {
-  const items = navigation[role];
+export function getPageTitle(
+  role: Role,
+  pathname: string,
+  ketuaProdi = false,
+) {
+  const items = getRoleNavigation(role, ketuaProdi);
   const flat = items.flatMap((item) => [item, ...(item.children ?? [])]);
 
   const match = flat

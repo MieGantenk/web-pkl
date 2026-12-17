@@ -51,7 +51,7 @@ app/
   (auth)/login/page.tsx
   (app)/layout.tsx              # AppShell + role guard
   (app)/admin/...
-  (app)/guru/...
+  (app)/guru/...                # Ketua Prodi: /guru/pengajuan (guru yang ditetapkan)
   (app)/siswa/...
   (app)/instruktur/...
   (app)/ortu/...
@@ -64,6 +64,7 @@ components/
                                 # MutabaahRing, JournalForm, PermissionGate
   motion/                       # PageEnter, CountUp, Ring
 lib/
+  actions/ketua-prodi.ts        # keputusan pengajuan per jurusan
   supabase/client.ts            # browser client (anon key)
   supabase/server.ts            # server client (cookies)
   supabase/admin.ts             # service role — server only
@@ -116,6 +117,7 @@ Aturan:
 3. **Semua mutasi lewat Server Actions / Route Handler.** Jangan menulis langsung dari client tanpa RLS.
 4. **RLS wajib** di semua tabel yang diakses client.
 5. **Role di `pengguna.peran`**, bukan `user_metadata`.
+   Ketua Prodi adalah penugasan pada data guru, bukan role login baru. Admin menetapkan maksimal satu guru aktif per jurusan RPL/DKV; akses keputusan hanya berlaku untuk pengajuan jurusannya.
 6. **Service role key hanya di server.**
 7. **Jangan mengarang tabel/kolom.** Cek `ERD.dbml`.
 8. **Jangan menambah library.** Cek `TECH_STACK.md` dulu.
@@ -202,6 +204,7 @@ Aturan:
 - Tugas memakai `tugas` + `tugas_siswa`.
 - Surat memakai `surat` + `penomoran_surat` + `pengaturan_sekolah`.
 - Nomor surat dibuat dalam transaksi; jangan `max(nomor)+1` dari client.
+- Saat Ketua Prodi menerima pengajuan awal, Surat Izin Orang Tua dan Surat Pengajuan harus terbit atomik dalam transaksi database.
 - Satu siswa hanya boleh punya satu pengajuan aktif; tegakkan di aplikasi + partial unique index.
 - Jangan `select('*')` pada `pengguna`; kolom `email` dan `telepon` dibatasi. Pilih kolom yang diizinkan.
 - Jurnal menyimpan `kehadiran` (`hadir`, `izin`, `sakit`); foto hanya wajib saat hadir.
@@ -216,7 +219,7 @@ Ringkasan (detail di PRD §8):
 | Role | Boleh |
 |---|---|
 | Admin | semua data, approve, terbit surat, pengaturan |
-| Guru | siswa bimbingan, verifikasi langkah 1, tugas |
+| Guru | siswa bimbingan, verifikasi langkah 1, tugas; Ketua Prodi RPL/DKV juga memutus pengajuan jurusannya |
 | Siswa | pengajuan sendiri, jurnal, mutaba'ah, surat sendiri |
 | Instruktur | siswa perusahaannya, verifikasi langkah 2, penilaian |
 | Ortu | data anaknya (read-only) |

@@ -92,6 +92,7 @@ export type Database = {
           created_at: string
           id: string
           jabatan: string | null
+          ketua_prodi: boolean
           jurusan_id: string | null
           nip: string | null
           nuptk: string | null
@@ -102,6 +103,7 @@ export type Database = {
           created_at?: string
           id?: string
           jabatan?: string | null
+          ketua_prodi?: boolean
           jurusan_id?: string | null
           nip?: string | null
           nuptk?: string | null
@@ -112,6 +114,7 @@ export type Database = {
           created_at?: string
           id?: string
           jabatan?: string | null
+          ketua_prodi?: boolean
           jurusan_id?: string | null
           nip?: string | null
           nuptk?: string | null
@@ -1422,8 +1425,25 @@ export type Database = {
         Returns: Database["public"]["Enums"]["peran_pengguna"]
       }
       is_admin: { Args: never; Returns: boolean }
+      is_ketua_prodi: { Args: never; Returns: boolean }
       is_pengajuan_member: { Args: { target: string }; Returns: boolean }
       is_pengajuan_owner: { Args: { target: string }; Returns: boolean }
+      review_pengajuan_ketua_prodi: {
+        Args: {
+          p_alasan?: string | null
+          p_pengajuan_id: string
+          p_tindakan: string
+        }
+        Returns: {
+          nomor_izin: string | null
+          nomor_pengajuan: string | null
+          status: Database["public"]["Enums"]["status_pengajuan"]
+        }[]
+      }
+      set_ketua_prodi: {
+        Args: { p_guru_id: string; p_jadikan: boolean }
+        Returns: undefined
+      }
       is_siswa_in_pengajuan: {
         Args: { target_pengajuan: string; target_siswa: string }
         Returns: boolean

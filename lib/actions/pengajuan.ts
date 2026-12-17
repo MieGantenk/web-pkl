@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { validateStoredFile } from "@/lib/file-validation";
-import { notifyAdmins } from "@/lib/notifications";
+import { notifyAdmins, notifyUsers } from "@/lib/notifications";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -510,7 +510,7 @@ export async function submitPengajuanAction(
   const [studentResult, periodResult] = await Promise.all([
     session.supabase
       .from("siswa")
-      .select("periode_id")
+      .select("periode_id, jurusan_id")
       .eq("id", session.siswaId)
       .maybeSingle(),
     session.supabase
@@ -534,6 +534,48 @@ export async function submitPengajuanAction(
     };
   }
 
+  const jurusanId = studentResult.data.jurusan_id;
+
+  if (!jurusanId) {
+    return { ok: false, message: "Jurusan Anda belum terdaftar. Hubungi admin sekolah." };
+  }
+
+  const admin = createAdminClient();
+  const { data: ketuaProdi, error: ketuaError } = await admin
+    .from("guru")
+    .select("pengguna_id")
+    .eq("jurusan_id", jurusanId)
+    .eq("ketua_prodi", true)
+    .maybeSingle();
+
+  if (ketuaError) {
+    return { ok: false, message: "Penugasan Ketua Prodi belum dapat diperiksa." };
+  }
+
+  if (!ketuaProdi) {
+    return {
+      ok: false,
+      message: "Ketua Prodi jurusan Anda belum ditetapkan. Hubungi admin sekolah.",
+    };
+  }
+
+  const { data: ketuaProfile, error: ketuaProfileError } = await admin
+    .from("pengguna")
+    .select("peran, aktif")
+    .eq("id", ketuaProdi.pengguna_id)
+    .maybeSingle();
+
+  if (ketuaProfileError) {
+    return { ok: false, message: "Akun Ketua Prodi belum dapat diperiksa." };
+  }
+
+  if (!ketuaProfile?.aktif || ketuaProfile.peran !== "guru") {
+    return {
+      ok: false,
+      message: "Ketua Prodi belum memiliki akun aktif. Hubungi admin sekolah.",
+    };
+  }
+
   const { count, error: countError } = await session.supabase
     .from("pengajuan_anggota")
     .select("id", { count: "exact", head: true })
@@ -543,7 +585,7 @@ export async function submitPengajuanAction(
     return { ok: false, message: "Pengajuan belum memiliki anggota." };
   }
 
-  const result = await createAdminClient()
+  const result = await admin
     .from("pengajuan_pkl")
     .update({ status: "diajukan", guru_pembimbing_id: null })
     .eq("id", current.id)
@@ -554,12 +596,13 @@ export async function submitPengajuanAction(
     return { ok: false, message: "Pengajuan belum dapat dikirim. Coba lagi." };
   }
 
-  await notifyAdmins(
+  await notifyUsers(
+    [ketuaProdi.pengguna_id],
     {
       judul: "Pengajuan PKL baru",
-      pesan: "Ada pengajuan PKL baru yang menunggu verifikasi admin.",
+      pesan: "Pengajuan baru menunggu keputusan Ketua Prodi.",
     },
-    "/admin/pengajuan",
+    "/guru/pengajuan",
   );
 
   revalidatePengajuan();

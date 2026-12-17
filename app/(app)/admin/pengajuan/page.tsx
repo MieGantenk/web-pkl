@@ -13,7 +13,6 @@ import {
 
 import { EmptyState } from "@/components/pkl/EmptyState";
 import { PengajuanReviewPanel } from "@/components/pkl/PengajuanReviewPanel";
-import { PengajuanDecisionPanel } from "@/components/pkl/PengajuanDecisionPanel";
 import { PengajuanTimeline } from "@/components/pkl/PengajuanTimeline";
 import {
   DokumenBadge,
@@ -55,9 +54,11 @@ const documentLabels: Record<PengajuanAdminDokumen["jenis"], string> = {
   lainnya: "Dokumen lain",
 };
 
-const statusOptions = Object.entries(statusPengajuan) as Array<
-  [StatusPengajuan, (typeof statusPengajuan)[StatusPengajuan]]
->;
+const statusOptions = (
+  Object.entries(statusPengajuan) as Array<
+    [StatusPengajuan, (typeof statusPengajuan)[StatusPengajuan]]
+  >
+).filter(([value]) => value !== "diajukan" && value !== "izin_ortu_terbit");
 
 function formatDate(value: string | null) {
   return value
@@ -145,12 +146,6 @@ export default async function AdminPengajuanPage({
   const pendingIzin = pendingDokumen?.some(
     (dokumen) => dokumen.jenis === "izin_orang_tua_ttd",
   );
-  const canDecide =
-    selected &&
-    ["diajukan", "izin_ortu_terbit", "izin_ortu_diunggah"].includes(
-      selected.status,
-    );
-
   return (
     <div>
       <header className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-start sm:justify-between">
@@ -162,18 +157,17 @@ export default async function AdminPengajuanPage({
             Pengajuan PKL
           </h1>
           <p className="mt-2 max-w-[60ch] text-base leading-[26px] text-ink-soft">
-            Terima atau tolak pengajuan siswa, lalu tinjau dokumen secara terpisah.
+            Tinjau scan izin orang tua dan surat balasan perusahaan. Keputusan awal dilakukan Ketua Prodi.
           </p>
         </div>
 
         <p className="text-sm text-muted lg:text-right">
           <span className="font-display text-2xl font-semibold text-ink tabular-nums">
-            {data.pendingPengajuan + data.pendingIzin + data.pendingBalasan}
+            {data.pendingIzin + data.pendingBalasan}
           </span>{" "}
           menunggu tindakan
           <span className="mt-1 block text-[13px] leading-[18px]">
-            {data.pendingPengajuan} pengajuan · {data.pendingIzin} izin ·{" "}
-            {data.pendingBalasan} balasan
+            {data.pendingIzin} izin · {data.pendingBalasan} balasan
           </span>
         </p>
       </header>
@@ -464,13 +458,6 @@ export default async function AdminPengajuanPage({
                   </p>
                 ) : null}
               </div>
-
-              {selected && canDecide ? (
-                <PengajuanDecisionPanel
-                  pengajuanId={selected.id}
-                  key={`decision-${selected.id}-${selected.status}`}
-                />
-              ) : null}
 
               <div className="mt-5 border-t border-border pt-4">
                 <div className="flex items-center gap-2">

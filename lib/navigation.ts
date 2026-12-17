@@ -142,3 +142,23 @@ export const bottomNavigation: Partial<Record<Role, NavItem[]>> = {
     { label: "Profil", href: "/ortu/profil", icon: UserRound },
   ],
 };
+
+const ketuaProdiItem: NavItem = {
+  label: "Pengajuan Prodi",
+  href: "/guru/pengajuan",
+  icon: ClipboardCheck,
+};
+
+export function getRoleNavigation(role: Role, ketuaProdi = false) {
+  return role === "guru" && ketuaProdi
+    ? [...navigation.guru, ketuaProdiItem]
+    : navigation[role];
+}
+
+export function getRoleBottomNavigation(role: Role, ketuaProdi = false) {
+  const items = bottomNavigation[role];
+
+  return role === "guru" && ketuaProdi
+    ? [...(items ?? []), ketuaProdiItem]
+    : items;
+}

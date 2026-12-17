@@ -8,14 +8,11 @@ export const suratEligibleStatuses: Record<
   StatusPengajuan[]
 > = {
   izin_orang_tua: [
-    "diajukan",
-    "izin_ortu_terbit",
-    "izin_ortu_diunggah",
     "pengajuan_terbit",
     "balasan_diunggah",
     "diterima",
   ],
-  pengajuan: ["diajukan", "izin_ortu_terbit", "izin_ortu_diunggah"],
+  pengajuan: [],
   keberangkatan: ["diterima"],
   tugas_monitoring: ["diterima", "keberangkatan_terbit", "berlangsung"],
   pernyataan: [

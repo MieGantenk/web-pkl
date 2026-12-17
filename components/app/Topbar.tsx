@@ -20,7 +20,7 @@ export function Topbar({
   profile: Profile;
 }) {
   const pathname = usePathname();
-  const title = getPageTitle(role, pathname);
+  const title = getPageTitle(role, pathname, profile.ketua_prodi);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const initial =

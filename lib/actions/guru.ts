@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { assertAdminAction } from "@/lib/actions/admin-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import {
   createGuruSchema,
   guruFormSchema,
@@ -372,4 +373,41 @@ export async function setGuruAktifAction(input: {
 
   revalidateGuru(current.id);
   return { ok: true, id: current.id };
+}
+
+export async function setKetuaProdiAction(
+  input: unknown,
+): Promise<GuruActionResult> {
+  const auth = await assertAdminAction();
+  if (auth) return auth;
+
+  const parsed = z
+    .object({
+      id: idSchema,
+      jadikan: z.boolean(),
+    })
+    .safeParse(input);
+
+  if (!parsed.success) {
+    return { ok: false, message: "Data penunjukan Ketua Prodi tidak valid." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_ketua_prodi", {
+    p_guru_id: parsed.data.id,
+    p_jadikan: parsed.data.jadikan,
+  });
+
+  if (error) {
+    return {
+      ok: false,
+      message: "Penunjukan Ketua Prodi belum dapat disimpan. Periksa jurusan dan status akun.",
+    };
+  }
+
+  revalidatePath("/admin/guru");
+  revalidatePath(`/admin/guru/${parsed.data.id}`);
+  revalidatePath("/guru");
+  revalidatePath("/guru/pengajuan");
+  return { ok: true, id: parsed.data.id };
 }

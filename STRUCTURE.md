@@ -38,6 +38,7 @@ pkl-web/
 │   │   │   └── audit/
 │   │   ├── guru/
 │   │   │   ├── page.tsx
+│   │   │   ├── pengajuan/            # Ketua Prodi meninjau pengajuan satu jurusan
 │   │   │   ├── siswa/
 │   │   │   ├── verifikasi/
 │   │   │   ├── tugas/
@@ -91,6 +92,7 @@ pkl-web/
 │   │   ├── server.ts                 # server client (cookies)
 │   │   └── admin.ts                  # service role — server only
 │   ├── actions/                      # Server Actions per modul
+│   │   └── ketua-prodi.ts            # keputusan pengajuan awal Ketua Prodi
 │   ├── validators/                   # skema Zod
 │   ├── letters/                      # template PDF
 │   ├── navigation.ts                 # menu per role

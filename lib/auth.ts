@@ -20,13 +20,37 @@ export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
     return null;
   }
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("pengguna")
     .select("id, nama_lengkap, peran, avatar_url, aktif")
     .eq("id", user.id)
     .maybeSingle();
 
-  return data;
+  if (error) {
+    throw new Error("Gagal memuat profil pengguna.");
+  }
+
+  if (!data) {
+    return null;
+  }
+
+  let ketua_prodi = false;
+
+  if (data.peran === "guru") {
+    const { data: guru, error: guruError } = await supabase
+      .from("guru")
+      .select("ketua_prodi")
+      .eq("pengguna_id", user.id)
+      .maybeSingle();
+
+    if (guruError) {
+      throw new Error("Gagal memuat penugasan Ketua Prodi.");
+    }
+
+    ketua_prodi = guru?.ketua_prodi ?? false;
+  }
+
+  return { ...data, ketua_prodi };
 });
 
 export async function requireProfile() {
@@ -44,6 +68,16 @@ export async function requireRole(role: Role) {
 
   if (profile.peran !== role) {
     redirect(roleHome[profile.peran]);
+  }
+
+  return profile;
+}
+
+export async function requireKetuaProdi() {
+  const profile = await requireRole("guru");
+
+  if (!profile.ketua_prodi) {
+    redirect("/guru");
   }
 
   return profile;

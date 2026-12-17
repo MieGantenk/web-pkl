@@ -78,13 +78,13 @@ export const statusPengajuan: Record<
 
 export const statusPengajuanNextStep: Record<StatusPengajuan, string> = {
   draft: "Kirim pengajuan agar sekolah dapat menerbitkan surat izin orang tua.",
-  diajukan: "Pengajuan menunggu keputusan admin sekolah.",
+  diajukan: "Pengajuan menunggu keputusan Ketua Prodi sesuai jurusan Anda.",
   izin_ortu_terbit:
-    "Pengajuan diproses admin; izin orang tua dapat diunggah secara terpisah.",
+    "Pengajuan menunggu keputusan Ketua Prodi; unggah izin orang tua setelah surat diterbitkan.",
   izin_ortu_diunggah:
-    "Pengajuan menunggu keputusan admin; izin orang tua diperiksa terpisah.",
+    "Pengajuan menunggu keputusan Ketua Prodi; Admin memeriksa scan izin secara terpisah.",
   pengajuan_terbit:
-    "Serahkan surat pengajuan ke perusahaan, lalu unggah surat balasannya.",
+    "Unduh kedua surat, unggah izin orang tua bertanda tangan, lalu serahkan Surat Pengajuan ke perusahaan.",
   balasan_diunggah: "Admin sedang meninjau surat balasan perusahaan.",
   diterima: "Tunggu surat keberangkatan dari sekolah.",
   keberangkatan_terbit:

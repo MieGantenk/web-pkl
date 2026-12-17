@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { isNavActive } from "@/lib/nav-utils";
-import { bottomNavigation, type Role } from "@/lib/navigation";
+import { getRoleBottomNavigation, type Role } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
+import type { Profile } from "@/lib/profile";
 
-export function BottomNav({ role }: { role: Role }) {
+export function BottomNav({ role, profile }: { role: Role; profile: Profile }) {
   const pathname = usePathname();
-  const items = bottomNavigation[role];
+  const items = getRoleBottomNavigation(role, profile.ketua_prodi);
 
   if (!items?.length) {
     return null;

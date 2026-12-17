@@ -6,9 +6,9 @@
 //
 //  Alur yang didukung:
 //  Siswa ajukan tempat
-//    -> Admin terima/tolak pengajuan
-//    -> Jika diterima, Surat Pengajuan ke Perusahaan terbit
-//    -> Surat Izin Orang Tua dan verifikasinya berjalan terpisah
+//    -> Ketua Prodi jurusan siswa terima/tolak pengajuan
+//    -> Jika diterima, Surat Pengajuan dan Izin Orang Tua terbit
+//    -> Siswa unggah izin orang tua yang telah ditandatangani
 //    -> Siswa upload Surat Balasan dari perusahaan
 //    -> Admin approve balasan (status = diterima)
 //    -> Surat Keberangkatan + Surat Tugas Monitoring terbit
@@ -204,6 +204,7 @@ Table guru [note: 'Data khusus guru. Nama diambil dari pengguna.nama_lengkap.'] 
   nuptk       varchar(30)  [unique]
   jabatan     varchar(100)
   jurusan_id  uuid
+  ketua_prodi boolean      [not null, default: false, note: 'Penanggung jawab pengajuan awal untuk jurusan RPL/DKV; satu orang per jurusan.']
   created_at  timestamptz  [not null, default: `now()`]
   updated_at  timestamptz  [not null, default: `now()`]
 
@@ -320,7 +321,7 @@ Table pengajuan_pkl [note: 'Satu baris = satu pengajuan/penempatan PKL (bisa ber
   status             status_pengajuan [not null, default: 'draft']
   catatan            text
   alasan_penolakan   text
-  diverifikasi_oleh  uuid             [note: 'pengguna.id admin yang approve/reject']
+  diverifikasi_oleh  uuid             [note: 'pengguna.id admin atau Ketua Prodi yang memutus pengajuan']
   diverifikasi_pada  timestamptz
   created_at         timestamptz      [not null, default: `now()`]
   updated_at         timestamptz      [not null, default: `now()`]

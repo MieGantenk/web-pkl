@@ -182,7 +182,7 @@ export default async function SiswaPengajuanPage() {
                 <p className="font-semibold">Pengajuan ditolak.</p>
                 <p className="mt-1">
                   {pengajuan.alasanPenolakan ||
-                    "Hubungi admin sekolah untuk informasi lebih lanjut."}
+                    "Pilih tempat PKL lain dan ajukan kembali."}
                 </p>
               </div>
             </div>
@@ -236,8 +236,8 @@ export default async function SiswaPengajuanPage() {
               />
               <span>
                 {izinVerified
-                  ? "Izin orang tua sudah diverifikasi. Keputusan pengajuan PKL tetap diproses secara terpisah oleh admin."
-                  : "Dokumen izin orang tua menunggu verifikasi. Keputusan pengajuan PKL tidak bergantung pada verifikasi ini."}
+                  ? "Izin orang tua sudah diverifikasi. Keputusan Ketua Prodi tidak bergantung pada verifikasi izin."
+                  : "Dokumen izin orang tua menunggu verifikasi terpisah dan tidak mengubah keputusan Ketua Prodi."}
               </span>
             </div>
           ) : null}

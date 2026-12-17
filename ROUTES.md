@@ -46,14 +46,14 @@ Halaman status: `403`, `404`, `error` (global, tidak dihitung).
 | `/admin/siswa/baru` | Tambah siswa | Form data siswa + akun login + kata sandi |
 | `/admin/siswa/[id]` | Detail siswa | Profil, akun, kata sandi, penempatan, jurnal terakhir, nonaktifkan, hapus permanen |
 | `/admin/akun` | Akun pengguna | Unduh PDF instruktur dan guru per role; PDF siswa dan orang tua tersedia per periode PKL |
-| `/admin/guru` | Data guru | CRUD, jurusan, akun, status |
+| `/admin/guru` | Data guru | CRUD, jurusan, akun, status, tetapkan Ketua Prodi RPL/DKV |
 | `/admin/guru/[id]` | Detail guru | Profil, akun, kata sandi, status, hapus permanen |
 | `/admin/perusahaan` | Perusahaan | CRUD DUDI, instruktur |
 | `/admin/instruktur` | Instruktur | Akun, perusahaan, peran, status |
 | `/admin/instruktur/[id]` | Detail instruktur | Akun, penugasan perusahaan, kata sandi, status, hapus permanen |
 | `/admin/orang-tua` | Orang tua | Akun, relasi ke siswa, status |
 | `/admin/orang-tua/[id]` | Detail orang tua | Profil, relasi ke siswa, kata sandi, status, hapus permanen |
-| `/admin/pengajuan` | Pengajuan PKL | Semua pengajuan, terima/tolak pengajuan awal, verifikasi izin/balasan terpisah, timeline |
+| `/admin/pengajuan` | Pengajuan PKL | Verifikasi izin/balasan terpisah dan timeline; keputusan awal tidak lagi dilakukan Admin |
 | `/admin/periode` | Periode PKL | Buat periode, tanggal keberangkatan/penarikan, aktif/nonaktif, penetapan siswa per kelas atau individu |
 | `/admin/penempatan` | Penempatan | Admin menetapkan guru pembimbing dan instruktur, mengatur tanggal, mulai PKL |
 | `/admin/jurnal` | Jurnal | Monitoring semua jurnal, filter, foto |
@@ -76,6 +76,7 @@ Halaman status: `403`, `404`, `error` (global, tidak dihitung).
 | Route | Halaman | Isi utama |
 |---|---|---|
 | `/guru` | Ringkasan | Antrean verifikasi, siswa bimbingan, jurnal terbaru |
+| `/guru/pengajuan` | Pengajuan Prodi | Antrean pengajuan awal dan keputusan terima/tolak; khusus guru yang ditetapkan sebagai Ketua Prodi |
 | `/guru/siswa` | Siswa bimbingan | Daftar, progres jurnal, mutaba'ah, penempatan |
 | `/guru/mutabaah` | Mutaba'ah | Lihat jawaban mutaba'ah siswa bimbingan |
 | `/guru/surat-tugas` | Surat tugas | Lihat/unduh surat tugas monitoring |
@@ -89,7 +90,7 @@ Halaman status: `403`, `404`, `error` (global, tidak dihitung).
 | Route | Halaman | Isi utama |
 |---|---|---|
 | `/siswa` | Beranda | Status PKL, jurnal hari ini, ring mutaba'ah, jurnal terakhir |
-| `/siswa/pengajuan` | Pengajuan PKL | Buat pengajuan dan anggota, lihat keputusan admin, unduh izin, unggah TTD secara terpisah, unggah balasan, timeline |
+| `/siswa/pengajuan` | Pengajuan PKL | Buat pengajuan dan anggota, lihat keputusan Ketua Prodi, unduh izin dan Surat Pengajuan setelah disetujui, unggah TTD dan balasan, timeline |
 | `/siswa/jurnal` | Jurnal harian | Daftar, filter, status, kehadiran, detail/foto |
 | `/siswa/jurnal/baru` | Jurnal baru | Kehadiran, tanggal, waktu, kegiatan, deskripsi, foto saat hadir |
 | `/siswa/mutabaah` | Mutaba'ah | Daftar form aktif, checklist, ring, riwayat |
@@ -170,8 +171,8 @@ Server Actions adalah fungsi `"use server"` di `lib/actions/*`. Tidak punya URL 
 | Instruktur | `createInstrukturAction`, `updateInstrukturAction`, `setInstrukturAktifAction`, `savePenugasanAction`, `setPenugasanAktifAction` | Admin |
 | Orang tua | `createOrangTuaAction`, `updateOrangTuaAction`, `setOrangTuaAktifAction`, `linkOrangTuaAction`, `updateHubunganOrangTuaAction`, `unlinkOrangTuaAction` | Admin |
 | Pengajuan | `createPengajuanAction`, `updatePengajuanDraftAction`, `submitPengajuanAction`, `addAnggotaAction`, `removeAnggotaAction` | Siswa |
-| Pengajuan | `verifyDokumenAction`, `approvePengajuanAction`, `rejectPengajuanAction`, `issueSuratAction`, `startPklAction` | Admin |
-| Pengajuan | `reviewPengajuanAction` (verifikasi dokumen & keputusan) | Admin |
+| Pengajuan | `reviewPengajuanAction` (verifikasi dokumen) | Admin |
+| Pengajuan | `reviewPengajuanKetuaProdiAction` (keputusan awal) | Ketua Prodi, jurusan sendiri |
 | Dokumen | `recordDokumenAction` (metadata setelah upload ke Storage) | Siswa |
 | Surat | `issueSuratAction`, `downloadSuratAction` | Admin |
 | Jurnal | `createJurnalAction`, `updateJurnalAction`, `deleteJurnalAction` | Siswa |
