@@ -32,6 +32,7 @@ export function AccountPasswordPanel({
   const [visiblePassword, setVisiblePassword] = useState(initialPassword);
   const [showPassword, setShowPassword] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [vaultSaved, setVaultSaved] = useState(initialPassword ? true : null);
   const {
     control,
     handleSubmit,
@@ -72,8 +73,11 @@ export function AccountPasswordPanel({
       setSaved(true);
       setVisiblePassword(result.password);
       setShowPassword(true);
+      setVaultSaved(result.vaultSaved);
       toast.success(
-        "Kata sandi diperbarui. Salin sebelum meninggalkan halaman.",
+        result.vaultSaved
+          ? "Kata sandi diperbarui dan tersimpan. Salin sebelum meninggalkan halaman."
+          : "Kata sandi Auth diperbarui. Vault belum tersimpan; salin password ini sekarang.",
       );
     } catch {
       toast.error(
@@ -116,6 +120,13 @@ export function AccountPasswordPanel({
           <p className="text-[13px] font-medium leading-[18px] text-ink">
             Kata sandi tersimpan
           </p>
+          {vaultSaved === false ? (
+            <p className="mt-1 text-[13px] leading-[18px] text-warning">
+              Kata sandi aktif sudah diperbarui, tetapi vault hosting belum
+              tersimpan. Salin password ini sekarang; periksa kembali
+              migration dan kunci terenkripsi pada environment hosting.
+            </p>
+          ) : null}
           <div className="mt-1.5 flex min-h-11 items-center rounded-sm border border-border bg-surface-muted px-3">
             <code className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
               {showPassword ? visiblePassword : "•".repeat(16)}

@@ -16,7 +16,7 @@ import {
 } from "@/lib/validators/siswa";
 
 export type SiswaActionResult =
-  | { ok: true; id: string }
+  | { ok: true; id: string; password?: string; vaultSaved?: boolean }
   | { ok: false; message: string; fieldErrors?: Record<string, string> };
 
 export type NaikKelasResult =
@@ -403,18 +403,21 @@ export async function resetSiswaPasswordAction(
     };
   }
 
+  let vaultSaved = true;
+
   try {
     await saveAccountPassword(current.pengguna_id, parsed.data.password);
   } catch {
-    return {
-      ok: false,
-      message:
-        "Kata sandi di Auth sudah diperbarui, tetapi vault tampilan admin belum dapat disimpan.",
-    };
+    vaultSaved = false;
   }
 
   revalidateSiswa(current.id);
-  return { ok: true, id: current.id };
+  return {
+    ok: true,
+    id: current.id,
+    password: parsed.data.password,
+    vaultSaved,
+  };
 }
 
 export async function setSiswaAktifAction(input: {

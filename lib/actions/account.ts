@@ -14,7 +14,12 @@ import {
 import { resetAccountPasswordSchema } from "@/lib/validators/password";
 
 export type AccountPasswordResult =
-  | { ok: true; id: string; password: string }
+  | {
+      ok: true;
+      id: string;
+      password: string;
+      vaultSaved: boolean;
+    }
   | { ok: false; message: string; fieldErrors?: Record<string, string> };
 
 export type ManagedAccountRole = "siswa" | "guru" | "instruktur" | "ortu";
@@ -84,14 +89,12 @@ export async function resetAccountPasswordAction(
     };
   }
 
+  let vaultSaved = true;
+
   try {
     await saveAccountPassword(account.id, parsed.data.password);
   } catch {
-    return {
-      ok: false,
-      message:
-        "Kata sandi di Auth sudah diperbarui, tetapi vault tampilan admin belum dapat disimpan. Atur ulang lagi setelah konfigurasi kunci diperbaiki.",
-    };
+    vaultSaved = false;
   }
 
   try {
@@ -124,6 +127,7 @@ export async function resetAccountPasswordAction(
     ok: true,
     id: account.id,
     password: parsed.data.password,
+    vaultSaved,
   };
 }
 
