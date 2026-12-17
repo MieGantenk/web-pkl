@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { assertAdminAction } from "@/lib/actions/admin-guard";
+import { saveAccountPassword } from "@/lib/account-password";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -176,6 +177,12 @@ export async function createSiswaAction(
         : "Akun siswa belum dapat dibuat. Coba lagi.",
       fieldErrors: emailTaken ? { email: "Email sudah dipakai." } : undefined,
     };
+  }
+
+  try {
+    await saveAccountPassword(created.data.user.id, data.password ?? "");
+  } catch {
+    // Akun Auth tetap dibuat; admin dapat menyimpan ulang password setelah kunci vault diatur.
   }
 
   const userId = created.data.user.id;
@@ -393,6 +400,16 @@ export async function resetSiswaPasswordAction(
       message: result.error.message.toLowerCase().includes("weak")
         ? "Kata sandi terlalu lemah. Gunakan kombinasi huruf, angka, dan simbol."
         : "Kata sandi belum dapat diperbarui. Coba lagi.",
+    };
+  }
+
+  try {
+    await saveAccountPassword(current.pengguna_id, parsed.data.password);
+  } catch {
+    return {
+      ok: false,
+      message:
+        "Kata sandi di Auth sudah diperbarui, tetapi vault tampilan admin belum dapat disimpan.",
     };
   }
 

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { assertAdminAction } from "@/lib/actions/admin-guard";
+import { saveAccountPassword } from "@/lib/account-password";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -13,7 +14,7 @@ import {
 import { resetAccountPasswordSchema } from "@/lib/validators/password";
 
 export type AccountPasswordResult =
-  | { ok: true; id: string }
+  | { ok: true; id: string; password: string }
   | { ok: false; message: string; fieldErrors?: Record<string, string> };
 
 export type ManagedAccountRole = "siswa" | "guru" | "instruktur" | "ortu";
@@ -84,6 +85,16 @@ export async function resetAccountPasswordAction(
   }
 
   try {
+    await saveAccountPassword(account.id, parsed.data.password);
+  } catch {
+    return {
+      ok: false,
+      message:
+        "Kata sandi di Auth sudah diperbarui, tetapi vault tampilan admin belum dapat disimpan. Atur ulang lagi setelah konfigurasi kunci diperbaiki.",
+    };
+  }
+
+  try {
     const supabase = await createClient();
     const {
       data: { user },
@@ -109,7 +120,11 @@ export async function resetAccountPasswordAction(
   revalidatePath("/admin/audit");
   revalidatePath("/admin");
 
-  return { ok: true, id: account.id };
+  return {
+    ok: true,
+    id: account.id,
+    password: parsed.data.password,
+  };
 }
 
 export async function deleteAccountAction(

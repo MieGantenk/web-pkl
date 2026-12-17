@@ -9,6 +9,7 @@ import { InstrukturStatusButton } from "@/components/pkl/InstrukturStatusButton"
 import { PenugasanManager } from "@/components/pkl/PenugasanManager";
 import { AktifBadge } from "@/components/pkl/StatusBadge";
 import { requireRole } from "@/lib/auth";
+import { getAccountPassword } from "@/lib/account-password";
 import { getInstrukturDetail } from "@/lib/data/admin-instruktur";
 import { getPerusahaanOptions } from "@/lib/data/master";
 import { postgresUuidPattern } from "@/lib/validators/common";
@@ -41,6 +42,8 @@ export default async function AdminInstrukturDetailPage({
   if (!data) {
     notFound();
   }
+
+  const initialPassword = await getAccountPassword(data.id);
 
   const defaultValues: InstrukturFormInput = {
     nama_lengkap: data.nama,
@@ -136,6 +139,7 @@ export default async function AdminInstrukturDetailPage({
             penggunaId={data.id}
             nama={data.nama}
             username={data.username}
+            initialPassword={initialPassword}
           />
         </aside>
       </div>

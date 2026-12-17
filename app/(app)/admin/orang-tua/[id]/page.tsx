@@ -9,6 +9,7 @@ import { OrangTuaStatusButton } from "@/components/pkl/OrangTuaStatusButton";
 import { RelasiManager } from "@/components/pkl/RelasiManager";
 import { AktifBadge } from "@/components/pkl/StatusBadge";
 import { requireRole } from "@/lib/auth";
+import { getAccountPassword } from "@/lib/account-password";
 import { getOrangTuaDetail } from "@/lib/data/admin-orang-tua";
 import { getSiswaOptions } from "@/lib/data/master";
 import { postgresUuidPattern } from "@/lib/validators/common";
@@ -41,6 +42,8 @@ export default async function AdminOrangTuaDetailPage({
   if (!data) {
     notFound();
   }
+
+  const initialPassword = await getAccountPassword(data.id);
 
   const defaultValues: OrangTuaFormInput = {
     nama_lengkap: data.nama,
@@ -137,6 +140,7 @@ export default async function AdminOrangTuaDetailPage({
             penggunaId={data.id}
             nama={data.nama}
             username={data.username}
+            initialPassword={initialPassword}
           />
         </aside>
       </div>

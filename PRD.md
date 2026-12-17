@@ -261,6 +261,7 @@ Keterangan: F = full, C = create/update, R = read, V = verify, self = data sendi
 | AUTH-06 | Role guard di server | Akses lintas role ditolak 403 |
 | AUTH-07 | Admin mengunduh daftar akun PDF per role | Setiap unduhan hanya memuat nama, username, dan email satu role; akun siswa dan orang tua dipisahkan per periode PKL; tidak memuat kata sandi |
 | AUTH-08 | Admin menghapus permanen akun non-admin | Siswa, guru, instruktur, dan orang tua dapat dihapus setelah konfirmasi username; data mengikuti aturan cascade, relasi restrict membatalkan penghapusan, berkas siswa terkait dibersihkan, dan aksi dicatat di audit |
+| AUTH-09 | Admin melihat kata sandi akun yang baru dibuat atau direset | Kata sandi ditampilkan setelah dibuat/reset dan dapat disalin dari detail akun; kata sandi lama yang tidak pernah dicatat tidak dapat dipulihkan |
 
 ### 9.2 Master data
 

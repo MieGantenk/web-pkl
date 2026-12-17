@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { assertAdminAction } from "@/lib/actions/admin-guard";
+import { saveAccountPassword } from "@/lib/account-password";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   createGuruSchema,
@@ -169,6 +170,12 @@ export async function createGuruAction(
         : "Akun guru belum dapat dibuat. Coba lagi.",
       fieldErrors: emailTaken ? { email: "Email sudah dipakai." } : undefined,
     };
+  }
+
+  try {
+    await saveAccountPassword(created.data.user.id, data.password ?? "");
+  } catch {
+    // Akun Auth tetap dibuat; admin dapat menyimpan ulang password setelah kunci vault diatur.
   }
 
   const userId = created.data.user.id;

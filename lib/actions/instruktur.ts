@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { assertAdminAction } from "@/lib/actions/admin-guard";
+import { saveAccountPassword } from "@/lib/account-password";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   fieldErrorsFrom,
@@ -161,6 +162,12 @@ export async function createInstrukturAction(
   }
 
   const userId = created.data.user.id;
+
+  try {
+    await saveAccountPassword(userId, data.password ?? "");
+  } catch {
+    // Akun Auth tetap dibuat; admin dapat menyimpan ulang password setelah kunci vault diatur.
+  }
 
   const penggunaResult = await admin.from("pengguna").upsert(
     {

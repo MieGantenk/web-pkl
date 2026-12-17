@@ -79,6 +79,19 @@ Detail: `DESIGN_SYSTEM.md`.
 9. Surat A4 = pratinjau = hasil cetak.
 10. Jangan menambah library/tabel/status tanpa update dokumen.
 
+## Kunci vault kata sandi admin
+
+Fitur detail akun menyimpan kata sandi baru/reset dalam vault terenkripsi.
+Atur environment variable berikut pada lingkungan Next.js:
+
+```bash
+ACCOUNT_PASSWORD_ENCRYPTION_KEY=<32-byte hex atau base64>
+```
+
+Jangan mengubah kunci setelah vault terisi. Kunci lama tidak dapat digunakan untuk
+mendekripsi vault jika kunci berubah. Akun lama yang belum memiliki catatan vault
+tidak dapat dipulihkan kata sandinya; admin harus mengatur ulang kata sandi.
+
 ---
 
 ## Konflik dokumen
