@@ -1,6 +1,11 @@
 import "server-only";
 
-import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  randomBytes,
+} from "node:crypto";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -9,27 +14,28 @@ const algorithm = "aes-256-gcm";
 function getEncryptionKey() {
   const configured = process.env.ACCOUNT_PASSWORD_ENCRYPTION_KEY;
 
-  if (!configured) {
-    throw new Error("ACCOUNT_PASSWORD_ENCRYPTION_KEY belum diatur.");
+  if (configured) {
+    if (/^[0-9a-fA-F]{64}$/.test(configured)) {
+      return Buffer.from(configured, "hex");
+    }
+
+    const base64 = Buffer.from(configured, "base64");
+    if (base64.length === 32) {
+      return base64;
+    }
+
+    const raw = Buffer.from(configured, "utf8");
+    if (raw.length === 32) {
+      return raw;
+    }
   }
 
-  if (/^[0-9a-fA-F]{64}$/.test(configured)) {
-    return Buffer.from(configured, "hex");
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (serviceRoleKey) {
+    return createHash("sha256").update(serviceRoleKey).digest();
   }
 
-  const base64 = Buffer.from(configured, "base64");
-  if (base64.length === 32) {
-    return base64;
-  }
-
-  const raw = Buffer.from(configured, "utf8");
-  if (raw.length === 32) {
-    return raw;
-  }
-
-  throw new Error(
-    "ACCOUNT_PASSWORD_ENCRYPTION_KEY harus berupa 32 byte, hex 64 karakter, atau base64 32 byte.",
-  );
+  throw new Error("Kunci vault belum dapat dibuat.");
 }
 
 export function encryptAccountPassword(password: string) {

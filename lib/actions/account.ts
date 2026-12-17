@@ -7,6 +7,7 @@ import { assertAdminAction } from "@/lib/actions/admin-guard";
 import { saveAccountPassword } from "@/lib/account-password";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { generateSecurePassword } from "@/lib/password";
 import {
   fieldErrorsFrom,
   postgresUuidPattern,
@@ -29,6 +30,20 @@ export type DeleteAccountResult =
       ok: true;
       role: ManagedAccountRole;
       warning?: string;
+    }
+  | { ok: false; message: string };
+
+export type ResetAllAccountPasswordsResult =
+  | {
+      ok: true;
+      credentials: Array<{
+        nama: string;
+        username: string;
+        peran: ManagedAccountRole;
+        password: string;
+      }>;
+      succeeded: number;
+      failed: Array<{ username: string; reason: string }>;
     }
   | { ok: false; message: string };
 
@@ -116,10 +131,10 @@ export async function resetAccountPasswordAction(
     // Audit log tidak boleh menggagalkan perubahan kata sandi.
   }
 
-  revalidatePath("/admin/siswa");
-  revalidatePath("/admin/guru");
-  revalidatePath("/admin/instruktur");
-  revalidatePath("/admin/orang-tua");
+  revalidatePath("/admin/siswa", "layout");
+  revalidatePath("/admin/guru", "layout");
+  revalidatePath("/admin/instruktur", "layout");
+  revalidatePath("/admin/orang-tua", "layout");
   revalidatePath("/admin/audit");
   revalidatePath("/admin");
 
@@ -128,6 +143,111 @@ export async function resetAccountPasswordAction(
     id: account.id,
     password: parsed.data.password,
     vaultSaved,
+  };
+}
+
+export async function resetAllManagedAccountPasswordsAction(): Promise<ResetAllAccountPasswordsResult> {
+  const auth = await assertAdminAction();
+  if (auth) return auth;
+
+  const admin = createAdminClient();
+  const { data: accounts, error } = await admin
+    .from("pengguna")
+    .select("id, username, nama_lengkap, peran")
+    .in("peran", ["siswa", "guru", "instruktur", "ortu"])
+    .order("nama_lengkap", { ascending: true });
+
+  if (error) {
+    return {
+      ok: false,
+      message: "Daftar akun belum dapat dibaca. Coba lagi.",
+    };
+  }
+
+  if (!accounts?.length) {
+    return {
+      ok: false,
+      message: "Tidak ada akun pengguna aktif yang perlu direset.",
+    };
+  }
+
+  const credentials: Array<{
+    nama: string;
+    username: string;
+    peran: ManagedAccountRole;
+    password: string;
+  }> = [];
+  const failed: Array<{ username: string; reason: string }> = [];
+
+  for (const account of accounts) {
+    const password = generateSecurePassword(16);
+    const result = await admin.auth.admin.updateUserById(account.id, {
+      password,
+    });
+
+    if (result.error) {
+      failed.push({
+        username: account.username,
+        reason: "Password Supabase Auth belum dapat diperbarui.",
+      });
+      continue;
+    }
+
+    try {
+      await saveAccountPassword(account.id, password);
+    } catch {
+      failed.push({
+        username: account.username,
+        reason: "Password aktif diperbarui, tetapi vault belum tersimpan.",
+      });
+    }
+
+    const parsedRole = managedAccountRoleSchema.safeParse(account.peran);
+    if (parsedRole.success) {
+      credentials.push({
+        nama: account.nama_lengkap,
+        username: account.username,
+        peran: parsedRole.data,
+        password,
+      });
+    }
+  }
+
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (user) {
+      await admin.from("log_aktivitas").insert({
+        pengguna_id: user.id,
+        aksi: "atur_ulang_kata_sandi",
+        entitas: "pengguna",
+        entitas_id: null,
+        detail: {
+          cakupan: "semua_akun_aktif",
+          berhasil: credentials.length,
+          gagal: failed.length,
+        },
+      });
+    }
+  } catch {
+    // Audit log tidak boleh menggagalkan reset akun.
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/akun");
+  revalidatePath("/admin/siswa", "layout");
+  revalidatePath("/admin/guru", "layout");
+  revalidatePath("/admin/instruktur", "layout");
+  revalidatePath("/admin/orang-tua", "layout");
+
+  return {
+    ok: true,
+    credentials,
+    succeeded: credentials.length,
+    failed,
   };
 }
 

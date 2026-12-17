@@ -92,6 +92,12 @@ Jangan mengubah kunci setelah vault terisi. Kunci lama tidak dapat digunakan unt
 mendekripsi vault jika kunci berubah. Akun lama yang belum memiliki catatan vault
 tidak dapat dipulihkan kata sandinya; admin harus mengatur ulang kata sandi.
 
+Migrasi vault dijalankan melalui Supabase SQL Editor:
+
+```text
+supabase/migrations/20261217104300_account_password_vault.sql
+```
+
 ---
 
 ## Konflik dokumen
