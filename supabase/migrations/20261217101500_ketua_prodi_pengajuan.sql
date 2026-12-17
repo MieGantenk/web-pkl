@@ -220,14 +220,15 @@ begin
   join public.jurusan j on j.id = g.jurusan_id
   join public.pengguna u on u.id = g.pengguna_id
   where g.pengguna_id = auth.uid()
-    and g.ketua_prodi;
+    and g.ketua_prodi
     and u.peran = 'guru'
     and u.aktif
     and upper(j.kode) in ('RPL', 'DKV')
   for update of g;
 
   if not found then
-    raise exception 'Anda tidak lagi ditetapkan sebagai Ketua Prodi.';;
+    raise exception 'Anda tidak lagi ditetapkan sebagai Ketua Prodi.';
+  end if;
 
   select p.status, s.jurusan_id
     into v_status, v_jurusan_siswa

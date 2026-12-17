@@ -14,15 +14,18 @@ import fs from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 
 function loadEnv() {
-  const text = fs.readFileSync(".env.local", "utf8");
+  for (const file of [".env.development.local", ".env.local"]) {
+    if (!fs.existsSync(file)) continue;
 
-  for (const line of text.split("\n")) {
-    const match = line.match(/^\s*([A-Z0-9_]+)=(.*)\s*$/);
-    if (!match) continue;
+    const text = fs.readFileSync(file, "utf8");
+    for (const line of text.split("\n")) {
+      const match = line.match(/^\s*([A-Z0-9_]+)=(.*)\s*$/);
+      if (!match) continue;
 
-    const [, key, raw] = match;
-    const value = raw.replace(/^["']|["']$/g, "");
-    process.env[key] ??= value;
+      const [, key, raw] = match;
+      const value = raw.replace(/^["']|["']$/g, "");
+      process.env[key] ??= value;
+    }
   }
 }
 
@@ -66,6 +69,10 @@ if (!url || !serviceKey) {
   throw new Error(
     "NEXT_PUBLIC_SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY wajib diisi.",
   );
+}
+
+if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname)) {
+  throw new Error("Data demo hanya boleh dibuat pada Supabase lokal.");
 }
 
 const admin = createClient(url, serviceKey, {
@@ -311,11 +318,27 @@ must(
   "upsert perusahaan",
 );
 
+const periodName = `PKL Ganjil ${tahunAjaran}`;
+const existingPeriod = await admin
+  .from("periode_pkl")
+  .select("id")
+  .eq("tahun_ajaran", tahunAjaran)
+  .eq("nama", periodName)
+  .maybeSingle();
+
+if (existingPeriod.error) {
+  throw new Error(`read periode: ${existingPeriod.error.message}`);
+}
+
+if (existingPeriod.data) {
+  ids.periode = existingPeriod.data.id;
+}
+
 must(
   await admin.from("periode_pkl").upsert(
     {
       id: ids.periode,
-      nama: `PKL Ganjil ${tahunAjaran}`,
+      nama: periodName,
       tahun_ajaran: tahunAjaran,
       tanggal_mulai: `${year}-07-01`,
       tanggal_selesai: `${year}-12-31`,

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Plus_Jakarta_Sans, Sora } from "next/font/google";
 
 import { Providers } from "./providers";
@@ -43,6 +44,9 @@ export default function RootLayout({
     >
       <body className="min-h-dvh bg-canvas text-ink antialiased">
         <Providers>{children}</Providers>
+        <Script id="pkl-theme-init" strategy="beforeInteractive">
+          {`(function(){var theme="system";try{theme=localStorage.getItem("pkl-theme")||"system"}catch{}if(theme!=="light"&&theme!=="dark"){theme=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}var root=document.documentElement;root.classList.remove("light","dark");root.classList.add(theme);root.style.colorScheme=theme})()`}
+        </Script>
       </body>
     </html>
   );
