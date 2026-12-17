@@ -430,7 +430,7 @@ export function SchoolSettingsForm({
             required
             maxLength={200}
             placeholder="{nomor}/{kode}/{tahun}"
-            hint="Gunakan placeholder {nomor}, {kode}, dan {tahun}."
+            hint="Dipakai untuk surat lain. Surat pengajuan memakai format Ajuan/PKL/SMK-IT/As-Syifa."
             error={errors.format_nomor_surat?.message}
             {...register("format_nomor_surat")}
           />

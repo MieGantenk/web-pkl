@@ -904,6 +904,38 @@ export type Database = {
         }
         Relationships: []
       }
+      pengguna_password: {
+        Row: {
+          auth_tag: string
+          ciphertext: string
+          iv: string
+          pengguna_id: string
+          updated_at: string
+        }
+        Insert: {
+          auth_tag: string
+          ciphertext: string
+          iv: string
+          pengguna_id: string
+          updated_at?: string
+        }
+        Update: {
+          auth_tag?: string
+          ciphertext?: string
+          iv?: string
+          pengguna_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pengguna_password_pengguna_id_fkey"
+            columns: ["pengguna_id"]
+            isOneToOne: true
+            referencedRelation: "pengguna"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       penilaian: {
         Row: {
           catatan: string | null

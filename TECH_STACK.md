@@ -57,6 +57,7 @@ Jangan membuat database, autentikasi, atau penyimpanan file kedua jika Supabase 
 | Date picker | `react-day-picker` | Kalender |
 | Grafik | `recharts` | Grafik dashboard |
 | PDF | `@react-pdf/renderer` | Surat & sertifikat |
+| Word | `docx` | Membuat surat PKL yang dapat diunduh dan diedit sebagai DOCX |
 | QR Code | `qrcode` | Verifikasi surat (opsional) |
 | Animasi | `motion` | Hanya 5 kasus di `ANIMATION.md` |
 | Kompresi gambar | `browser-image-compression` | Sebelum upload gambar ke Storage |

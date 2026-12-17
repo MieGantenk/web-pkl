@@ -101,7 +101,7 @@ Aturan:
 - Penomoran surat otomatis.
 - Notifikasi in-app.
 - Audit log.
-- PDF surat + cetak.
+- PDF surat + cetak; surat siswa juga dapat diunduh sebagai DOCX.
 
 ### Ditunda (bukan MVP)
 
@@ -112,7 +112,7 @@ Aturan:
 - PWA/offline.
 - Multi-sekolah (tenant).
 - Import data lama sebagai fitur UI (migrasi dilakukan lewat script).
-- Export Excel/Word (v1.1).
+- Export Excel (v1.1).
 
 ---
 
@@ -266,6 +266,7 @@ Keterangan: F = full, C = create/update, R = read, V = verify, self = data sendi
 | AUTH-06 | Role guard di server | Akses lintas role ditolak 403 |
 | AUTH-07 | Admin mengunduh daftar akun PDF per role | Setiap unduhan hanya memuat nama, username, dan email satu role; akun siswa dan orang tua dipisahkan per periode PKL; tidak memuat kata sandi |
 | AUTH-08 | Admin menghapus permanen akun non-admin | Siswa, guru, instruktur, dan orang tua dapat dihapus setelah konfirmasi username; data mengikuti aturan cascade, relasi restrict membatalkan penghapusan, berkas siswa terkait dibersihkan, dan aksi dicatat di audit |
+| AUTH-09 | Admin melihat kata sandi akun yang baru dibuat atau direset | Kata sandi ditampilkan setelah dibuat/reset dan dapat disalin dari detail akun; kata sandi lama yang tidak pernah dicatat tidak dapat dipulihkan |
 
 ### 9.2 Master data
 
@@ -284,10 +285,10 @@ Keterangan: F = full, C = create/update, R = read, V = verify, self = data sendi
 | ID | Requirement | Acceptance |
 |---|---|---|
 | PJL-01 | Siswa membuat pengajuan + anggota kelompok; admin menetapkan guru pembimbing | Minimal 1 siswa; ketua otomatis; siswa tidak memilih guru; admin menetapkan guru pada penempatan |
-| PJL-02 | Sistem menerbitkan surat izin orang tua dan Surat Pengajuan otomatis setelah Ketua Prodi menyetujui pengajuan | Kedua surat bernomor, berkop, ada akreditasi, tampil untuk siswa; kegagalan penerbitan membatalkan seluruh keputusan |
+| PJL-02 | Sistem menerbitkan Surat Izin Orang Tua otomatis saat Ketua Prodi menyetujui pengajuan | PDF dan DOCX bernomor, berkop, ada akreditasi; untuk pengajuan kelompok, surat yang dibuka menampilkan identitas anggota yang bersangkutan |
 | PJL-03 | Siswa upload scan izin bertanda tangan | JPG/PDF, maks 5 MB, preview muncul |
 | PJL-04 | Admin verifikasi izin | Status dokumen berubah; catatan revisi tersimpan; status pengajuan tidak berubah |
-| PJL-05 | Ketua Prodi RPL/DKV menerima/menolak pengajuan siswa sesuai jurusan | Terima atomik menerbitkan kedua surat bernomor dan mengubah status menjadi `pengajuan_terbit`; tolak memerlukan alasan dan mengubah status menjadi `ditolak` |
+| PJL-05 | Sistem menerbitkan Surat Pengajuan ke perusahaan otomatis saat Ketua Prodi menyetujui pengajuan | Nomor unik sesuai format sekolah; PDF dan DOCX; untuk pengajuan kelompok, surat yang dibuka menampilkan identitas anggota yang bersangkutan; penerbitan kedua surat dan perubahan status ke `pengajuan_terbit` atomik |
 | PJL-06 | Siswa upload surat balasan perusahaan | File tersimpan privat; status berubah |
 | PJL-07 | Admin menyetujui/menolak balasan | Status `diterima`/`ditolak`; alasan wajib saat reject |
 | PJL-08 | Timeline status terlihat | Siswa tahu langkah berikutnya |
@@ -483,7 +484,7 @@ Mengacu ke `DESIGN.md`:
 |---|---|---|
 | **0. Fondasi** | Next.js, Supabase, auth, role, RLS, AppShell, token | 1–2 minggu |
 | **1. MVP** | Master data, pengajuan, surat, jurnal, mutaba'ah, verifikasi, dashboard, penarikan | 6–8 minggu |
-| **1.1** | Penilaian, sertifikat, QR, email/WA | 3–4 minggu |
+| **1.1** | Penilaian, sertifikat, QR, email/WA, export Excel | 3–4 minggu |
 | **2. Lanjutan** | PWA/offline, multi-sekolah, analytics | sesuai kebutuhan |
 
 ---

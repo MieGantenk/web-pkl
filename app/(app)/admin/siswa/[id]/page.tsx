@@ -23,6 +23,7 @@ import {
   StatusBadge,
 } from "@/components/pkl/StatusBadge";
 import { requireRole } from "@/lib/auth";
+import { getAccountPassword } from "@/lib/account-password";
 import { getJurusanOptions, getSiswaDetail } from "@/lib/data/admin-siswa";
 import {
   postgresUuidPattern,
@@ -62,6 +63,8 @@ export default async function AdminSiswaDetailPage({
   if (!data) {
     notFound();
   }
+
+  const initialPassword = await getAccountPassword(data.pengguna.id);
 
   const defaultValues: SiswaFormInput = {
     nama_lengkap: data.pengguna.nama_lengkap,
@@ -180,6 +183,7 @@ export default async function AdminSiswaDetailPage({
             penggunaId={data.pengguna.id}
             nama={data.pengguna.nama_lengkap}
             username={data.pengguna.username}
+            initialPassword={initialPassword}
           />
 
           <section className="rounded-md border border-border bg-surface p-5 shadow-xs">

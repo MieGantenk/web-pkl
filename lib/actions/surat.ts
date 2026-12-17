@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { assertAdminAction } from "@/lib/actions/admin-guard";
-import { currentSuratYear } from "@/lib/data/admin-surat";
 import { jakartaToday } from "@/lib/date";
 import { validateStoredFile } from "@/lib/file-validation";
 import { notifyPengajuan } from "@/lib/notifications";
@@ -49,16 +48,40 @@ function buildNomor(
   nomor: number,
   jenis: JenisSurat,
   tahun: number,
+  bulan: number,
 ) {
+  const formattedNumber = String(nomor).padStart(3, "0");
+
+  if (jenis === "pengajuan") {
+    const bulanRomawi = [
+      "I",
+      "II",
+      "III",
+      "IV",
+      "V",
+      "VI",
+      "VII",
+      "VIII",
+      "IX",
+      "X",
+      "XI",
+      "XII",
+    ][bulan - 1];
+
+    return `${formattedNumber}/Ajuan/PKL/SMK-IT/As-Syifa/${bulanRomawi}/${tahun}`;
+  }
+
   return format
-    .replaceAll("{nomor}", String(nomor).padStart(3, "0"))
+    .replaceAll("{nomor}", formattedNumber)
     .replaceAll("{kode}", suratKode[jenis])
     .replaceAll("{tahun}", String(tahun));
 }
 
 async function nextSuratNumber(jenis: JenisSurat) {
   const admin = createAdminClient();
-  const tahun = currentSuratYear();
+  const today = jakartaToday();
+  const tahun = Number(today.slice(0, 4));
+  const bulan = Number(today.slice(5, 7));
   const { data: settings, error: settingsError } = await admin
     .from("pengaturan_sekolah")
     .select("format_nomor_surat")
@@ -91,7 +114,7 @@ async function nextSuratNumber(jenis: JenisSurat) {
         .maybeSingle();
 
       if (!inserted.error) {
-        return buildNomor(format, 1, jenis, tahun);
+        return buildNomor(format, 1, jenis, tahun, bulan);
       }
 
       continue;
@@ -107,7 +130,7 @@ async function nextSuratNumber(jenis: JenisSurat) {
       .maybeSingle();
 
     if (!updated.error && updated.data) {
-      return buildNomor(format, next, jenis, tahun);
+      return buildNomor(format, next, jenis, tahun, bulan);
     }
   }
 

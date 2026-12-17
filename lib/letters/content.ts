@@ -32,8 +32,8 @@ export function getSuratContent(data: SuratPdfData) {
       return {
         title: "SURAT PENGAJUAN TEMPAT PKL",
         paragraphs: [
-          "Sesuai dengan Permendikbud No. 50 Tahun 2020 Tentang tentang Praktik Kerja Lapangan (PKL) bagi peserta didik, bahwa proses pembelajaran di SMK harus melibatkan Dunia Industri dalam pembimbingan PKL.",
-          "Dengan ini bermaksud mengajukan pemohonan Praktik Kerja Lapangan di Perusahaan/instansi/industri yang bapa / ibu pimpin. Demikian surat ini disampaikan dan besar harapan agar kami bisa diterima di Industri yang Bapak/Ibu pimpin.",
+          "Sesuai dengan Permendikbud Nomor 50 Tahun 2020 tentang Praktik Kerja Lapangan (PKL) bagi peserta didik, proses pembelajaran di SMK melibatkan dunia usaha dan dunia industri sebagai mitra pembimbing.",
+          "Melalui surat ini, kami mengajukan permohonan Praktik Kerja Lapangan bagi siswa tersebut di perusahaan, instansi, atau industri yang Bapak/Ibu pimpin. Besar harapan kami agar siswa kami dapat diterima dan memperoleh pengalaman kerja yang bermanfaat.",
         ],
         signature: "Mengetahui,\nKepala SMK-IT As-Syifa\nBoarding School,",
         signer: data.school.kepala ?? "",

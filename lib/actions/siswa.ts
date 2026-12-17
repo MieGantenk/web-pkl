@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { assertAdminAction } from "@/lib/actions/admin-guard";
+import { saveAccountPassword } from "@/lib/account-password";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -15,7 +16,7 @@ import {
 } from "@/lib/validators/siswa";
 
 export type SiswaActionResult =
-  | { ok: true; id: string }
+  | { ok: true; id: string; password?: string; vaultSaved?: boolean }
   | { ok: false; message: string; fieldErrors?: Record<string, string> };
 
 export type NaikKelasResult =
@@ -176,6 +177,12 @@ export async function createSiswaAction(
         : "Akun siswa belum dapat dibuat. Coba lagi.",
       fieldErrors: emailTaken ? { email: "Email sudah dipakai." } : undefined,
     };
+  }
+
+  try {
+    await saveAccountPassword(created.data.user.id, data.password ?? "");
+  } catch {
+    // Akun Auth tetap dibuat; admin dapat menyimpan ulang password setelah kunci vault diatur.
   }
 
   const userId = created.data.user.id;
@@ -396,8 +403,21 @@ export async function resetSiswaPasswordAction(
     };
   }
 
+  let vaultSaved = true;
+
+  try {
+    await saveAccountPassword(current.pengguna_id, parsed.data.password);
+  } catch {
+    vaultSaved = false;
+  }
+
   revalidateSiswa(current.id);
-  return { ok: true, id: current.id };
+  return {
+    ok: true,
+    id: current.id,
+    password: parsed.data.password,
+    vaultSaved,
+  };
 }
 
 export async function setSiswaAktifAction(input: {

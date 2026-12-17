@@ -1,8 +1,6 @@
-import { getCurrentProfile } from "@/lib/auth";
-import { getSuratPdfData } from "@/lib/data/admin-surat";
+import { getAuthorizedSuratData } from "@/lib/letters/get-authorized-surat-data";
 import { renderSuratPdf } from "@/lib/letters/render-surat";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
 import { suratFileName } from "@/lib/surat";
 
 export async function GET(
@@ -10,35 +8,16 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  const profile = await getCurrentProfile();
+  const url = new URL(request.url);
+  const result = await getAuthorizedSuratData(id, url);
 
-  if (!profile || !profile.aktif) {
-    return new Response("Tidak berwenang.", { status: 403 });
+  if (!result.ok) {
+    return new Response(result.message, { status: result.status });
   }
 
-  // Admin boleh melihat semua surat. Peran lain hanya surat terbit yang
-  // lolos RLS surat_select (siswa sendiri, wali, guru/instruktur terkait).
-  if (profile.peran !== "admin") {
-    const supabase = await createClient();
-    const { data: surat, error } = await supabase
-      .from("surat")
-      .select("id")
-      .eq("id", id)
-      .eq("status", "terbit")
-      .maybeSingle();
+  const data = result.data;
 
-    if (error || !surat) {
-      return new Response("Tidak berwenang.", { status: 403 });
-    }
-  }
-
-  const data = await getSuratPdfData(id);
-
-  if (!data) {
-    return new Response("Surat tidak ditemukan.", { status: 404 });
-  }
-
-  const download = new URL(request.url).searchParams.get("download") === "1";
+  const download = url.searchParams.get("download") === "1";
 
   if (data.surat.filePath) {
     const admin = createAdminClient();

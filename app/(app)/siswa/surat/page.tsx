@@ -7,6 +7,7 @@ import {
   CalendarDays,
   Download,
   Eye,
+  FileDown,
   FileText,
   Upload,
 } from "lucide-react";
@@ -50,6 +51,8 @@ export default async function SiswaSuratPage() {
       </section>
     );
   }
+
+  const studentId = data.student.id;
 
   if (!data.application) {
     return (
@@ -185,7 +188,7 @@ export default async function SiswaSuratPage() {
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2">
                       <Link
-                        href={`/api/surat/${letter.id}/pdf`}
+                        href={`/api/surat/${letter.id}/pdf?siswa=${encodeURIComponent(studentId)}`}
                         target="_blank"
                         rel="noreferrer"
                         className={buttonVariants({
@@ -201,7 +204,7 @@ export default async function SiswaSuratPage() {
                         Lihat
                       </Link>
                       <Link
-                        href={`/api/surat/${letter.id}/pdf?download=1`}
+                        href={`/api/surat/${letter.id}/pdf?siswa=${encodeURIComponent(studentId)}&download=1`}
                         className={buttonVariants({
                           variant: "ghost",
                           size: "sm",
@@ -214,6 +217,22 @@ export default async function SiswaSuratPage() {
                         />
                         Unduh
                       </Link>
+                      {letter.status === "terbit" ? (
+                        <Link
+                          href={`/api/surat/${letter.id}/docx`}
+                          className={buttonVariants({
+                            variant: "ghost",
+                            size: "sm",
+                          })}
+                        >
+                          <FileDown
+                            className="size-4"
+                            strokeWidth={1.75}
+                            aria-hidden
+                          />
+                          Word
+                        </Link>
+                      ) : null}
                       {jenis === "izin_orang_tua" &&
                       data.application?.canUploadIzin ? (
                         <Link

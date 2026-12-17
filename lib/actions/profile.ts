@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
+import { saveAccountPassword } from "@/lib/account-password";
 import {
   passwordSchema,
   type PasswordResult,
@@ -128,6 +129,12 @@ export async function changePasswordAction(
           : "Gagal memperbarui kata sandi. Coba lagi.",
       field: "newPassword",
     };
+  }
+
+  try {
+    await saveAccountPassword(user.id, parsed.data.newPassword);
+  } catch {
+    // Perubahan Auth tetap sah meski vault belum dapat disimpan.
   }
 
   return { ok: true, message: "Kata sandi diperbarui." };

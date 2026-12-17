@@ -8,6 +8,7 @@ import { GuruForm } from "@/components/pkl/GuruForm";
 import { GuruStatusButton } from "@/components/pkl/GuruStatusButton";
 import { AkunBadge } from "@/components/pkl/StatusBadge";
 import { requireRole } from "@/lib/auth";
+import { getAccountPassword } from "@/lib/account-password";
 import { getGuruDetail } from "@/lib/data/admin-guru";
 import { getJurusanOptions } from "@/lib/data/master";
 import { postgresUuidPattern } from "@/lib/validators/common";
@@ -40,6 +41,8 @@ export default async function AdminGuruDetailPage({
   if (!data) {
     notFound();
   }
+
+  const initialPassword = await getAccountPassword(data.pengguna.id);
 
   const defaultValues: GuruFormInput = {
     nama_lengkap: data.pengguna.nama_lengkap,
@@ -135,6 +138,7 @@ export default async function AdminGuruDetailPage({
             penggunaId={data.pengguna.id}
             nama={data.pengguna.nama_lengkap}
             username={data.pengguna.username}
+            initialPassword={initialPassword}
           />
 
           <section className="rounded-md border border-border bg-surface p-5 shadow-xs">

@@ -187,6 +187,14 @@ Table pengguna [note: 'Profil user. id = auth.users.id (Supabase Auth).'] {
     peran
     aktif
   }
+
+  Table pengguna_password [note: 'Vault terenkripsi kata sandi yang diberikan/reset admin. Teks asli tidak dapat diperoleh untuk akun lama.'] {
+    pengguna_id uuid [pk, ref: - pengguna.id]
+    ciphertext  text       [not null]
+    iv          varchar(24) [not null]
+    auth_tag    varchar(24) [not null]
+    updated_at  timestamptz [not null, default: `now()`]
+  }
 }
 
 Table jurusan {

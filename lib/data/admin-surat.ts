@@ -718,6 +718,17 @@ export const getSuratKelengkapan = cache(
         return matchesStatus && (!term || haystack.includes(term));
       });
 
+    rows.sort((a, b) => {
+      const aReady = Object.values(a.cells).some(
+        (cell) => cell.state === "siap",
+      );
+      const bReady = Object.values(b.cells).some(
+        (cell) => cell.state === "siap",
+      );
+
+      return Number(bReady) - Number(aReady);
+    });
+
     return { rows, total: rows.length };
   },
 );
@@ -738,6 +749,7 @@ async function imageDataUrl(path: string | null) {
 
 export async function getSuratPdfData(
   id: string,
+  studentId?: string,
 ): Promise<SuratPdfData | null> {
   const admin = createAdminClient();
     const [suratRes, settingsRes] = await Promise.all([
@@ -767,6 +779,15 @@ export async function getSuratPdfData(
     if (!surat || !application) return null;
 
     const members = await getMembers([surat.pengajuan_id]);
+    const students = members.get(surat.pengajuan_id) ?? [];
+    const selectedStudent = studentId
+      ? students.find((student) => student.id === studentId)
+      : null;
+
+    if (studentId && !selectedStudent) {
+      return null;
+    }
+
     const settings = settingsRes.data;
     const [kopDataUrl, footerDataUrl] = await Promise.all([
       imageDataUrl(settings?.kop_path ?? null),
@@ -792,7 +813,7 @@ export async function getSuratPdfData(
         guru: application.guru?.pengguna?.nama_lengkap ?? null,
         instruktur: application.instruktur?.pengguna?.nama_lengkap ?? null,
       },
-      students: members.get(surat.pengajuan_id) ?? [],
+      students: selectedStudent ? [selectedStudent] : students,
       school: {
         nama: settings?.nama_sekolah ?? "SMK-IT As-Syifa Boarding School",
         alamat:

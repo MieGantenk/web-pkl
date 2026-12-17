@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { AccountPdfDownloadButton } from "@/components/pkl/AccountPdfDownloadButton";
+import { BulkResetPasswordsButton } from "@/components/pkl/BulkResetPasswordsButton";
 import { accountExportRoles } from "@/lib/account-export";
 import { requireRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -32,13 +33,18 @@ export default async function AdminAccountPage() {
   return (
     <div className="mx-auto w-full max-w-[1120px]">
       <header className="border-b border-border pb-5">
-        <h1 className="font-display text-[32px] font-semibold leading-10 tracking-[-0.02em] text-ink">
-          Akun pengguna
-        </h1>
-        <p className="mt-1.5 max-w-[65ch] text-sm leading-6 text-ink-soft">
-          Unduh daftar akun berdasarkan periode PKL atau peran. PDF memuat
-          nama, username, dan email tanpa kata sandi; simpan file dengan aman.
-        </p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h1 className="font-display text-[32px] font-semibold leading-10 tracking-[-0.02em] text-ink">
+              Akun pengguna
+            </h1>
+            <p className="mt-1.5 max-w-[65ch] text-sm leading-6 text-ink-soft">
+              Unduh daftar akun berdasarkan periode PKL atau peran. PDF memuat
+              nama, username, dan email tanpa kata sandi; simpan file dengan aman.
+            </p>
+          </div>
+          <BulkResetPasswordsButton />
+        </div>
       </header>
 
       <section
