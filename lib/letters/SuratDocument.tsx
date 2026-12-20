@@ -200,6 +200,39 @@ const styles = StyleSheet.create({
   dudiDateColumn: { width: "25%" },
   dudiCompanyColumn: { width: "42%" },
   dudiSignatureColumn: { width: "33%" },
+  pengajuanTable: {
+    marginTop: 7,
+    marginBottom: 7,
+    borderWidth: 0.7,
+    borderColor: "#111111",
+  },
+  pengajuanTableRow: {
+    flexDirection: "row",
+  },
+  pengajuanHeaderCell: {
+    borderRightWidth: 0.7,
+    borderBottomWidth: 0.7,
+    borderColor: "#111111",
+    paddingVertical: 4,
+    paddingHorizontal: 3,
+    textAlign: "center",
+    fontFamily: "Times-Bold",
+    fontSize: 9,
+  },
+  pengajuanBodyCell: {
+    borderRightWidth: 0.7,
+    borderBottomWidth: 0.7,
+    borderColor: "#111111",
+    minHeight: 22,
+    paddingVertical: 3,
+    paddingHorizontal: 3,
+    fontSize: 9,
+  },
+  pengajuanNo: { width: "8%" },
+  pengajuanName: { width: "29%" },
+  pengajuanNis: { width: "17%" },
+  pengajuanMajor: { width: "30%" },
+  pengajuanClass: { width: "16%", borderRightWidth: 0 },
 });
 
 const preserveWholeWords = (word: string) => [word];
@@ -368,13 +401,16 @@ export function SuratDocument({ data }: { data: SuratPdfData }) {
                 <View style={styles.numberLeft}>
                   <Text>Nomor : {data.surat.nomor ?? ""}</Text>
                   <Text>Lamp  : -</Text>
-                  <Text>Perihal : Pengajuan Tempat PKL</Text>
+                  <Text>Perihal : Izin Praktik Kerja Lapangan.</Text>
                 </View>
                 <Text>Kepada Yth :</Text>
                 <Text>
                   Bapak/Ibu Pimpinan{" "}
                   {data.application.perusahaan?.nama ?? "Perusahaan/instansi"}
                 </Text>
+                {data.application.perusahaan?.alamat ? (
+                  <Text>{data.application.perusahaan.alamat}</Text>
+                ) : null}
                 <Text>Di tempat</Text>
                 <View style={styles.sectionGap} />
                 <Text>Dengan Hormat,</Text>
@@ -385,21 +421,59 @@ export function SuratDocument({ data }: { data: SuratPdfData }) {
                 >
                   {body.paragraphs[0]}
                 </Text>
-                <Text style={[styles.paragraph, styles.indented]}>
-                  Saya yang bertandatangan di bawah ini :
-                </Text>
-                <StudentFields
-                  data={data}
-                  labelWidth={40}
-                  indent={36}
-                  order="jurusan-first"
-                />
+                {data.students.length > 1 ? (
+                  <>
+                    <Text style={[styles.paragraph, styles.indented]}>
+                      Dengan ini memberitahukan bahwa dalam rangka memenuhi
+                      tugas dan tanggung jawab tersebut, kami bermaksud
+                      mengajukan permohonan Praktik Kerja Lapangan di
+                      Perusahaan/instansi yang Bapak/Ibu pimpin.
+                    </Text>
+                    <Text style={[styles.paragraph, styles.indented]}>
+                      Dengan ini memberitahukan dengan format, bahwa murid kami:
+                    </Text>
+                    <View style={styles.pengajuanTable}>
+                      <View style={styles.pengajuanTableRow}>
+                        <Text style={[styles.pengajuanHeaderCell, styles.pengajuanNo]}>No</Text>
+                        <Text style={[styles.pengajuanHeaderCell, styles.pengajuanName]}>Nama</Text>
+                        <Text style={[styles.pengajuanHeaderCell, styles.pengajuanNis]}>NIS</Text>
+                        <Text style={[styles.pengajuanHeaderCell, styles.pengajuanMajor]}>Jurusan/Prodi</Text>
+                        <Text style={[styles.pengajuanHeaderCell, styles.pengajuanClass]}>Kelas Jurusan</Text>
+                      </View>
+                      {data.students.map((student, index) => (
+                        <View key={student.id} style={styles.pengajuanTableRow}>
+                          <Text style={[styles.pengajuanBodyCell, styles.pengajuanNo]}>{index + 1}</Text>
+                          <Text style={[styles.pengajuanBodyCell, styles.pengajuanName]}>{student.nama}</Text>
+                          <Text style={[styles.pengajuanBodyCell, styles.pengajuanNis]}>{student.nis}</Text>
+                          <Text style={[styles.pengajuanBodyCell, styles.pengajuanMajor]}>{student.jurusan?.nama ?? "—"}</Text>
+                          <Text style={[styles.pengajuanBodyCell, styles.pengajuanClass]}>{student.kelas ?? "—"}</Text>
+                        </View>
+                      ))}
+                    </View>
+                    <Text style={styles.paragraph}>
+                      Bermaksud mengajukan permohonan Praktik Kerja Lapangan di
+                      Perusahaan/instansi yang Bapak/Ibu pimpin.
+                    </Text>
+                  </>
+                ) : (
+                  <>
+                    <Text style={[styles.paragraph, styles.indented]}>
+                      Saya yang bertandatangan di bawah ini :
+                    </Text>
+                    <StudentFields
+                      data={data}
+                      labelWidth={40}
+                      indent={36}
+                      order="jurusan-first"
+                    />
+                  </>
+                )}
                 <View style={styles.sectionGap} />
                 <Text
                   style={styles.paragraph}
                   hyphenationCallback={preserveWholeWords}
                 >
-                  {body.paragraphs[1]}
+                  {body.paragraphs[2]}
                 </Text>
               </>
             ) : null}

@@ -48,6 +48,7 @@ const card =
 
 const documentLabels: Record<PengajuanAdminDokumen["jenis"], string> = {
   izin_orang_tua_ttd: "Scan izin orang tua",
+  surat_pengajuan_unggah: "Surat pengajuan",
   surat_balasan_perusahaan: "Surat balasan perusahaan",
   surat_pernyataan: "Surat pernyataan",
   dokumen_pendukung: "Dokumen pendukung",

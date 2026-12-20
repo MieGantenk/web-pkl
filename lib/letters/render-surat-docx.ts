@@ -8,7 +8,11 @@ import {
   ImageRun,
   Packer,
   Paragraph,
+  Table,
+  TableCell,
+  TableRow,
   TextRun,
+  WidthType,
 } from "docx";
 
 import type { SuratPdfData } from "@/lib/data/admin-surat";
@@ -155,6 +159,41 @@ function schoolFooter(data: SuratPdfData) {
   });
 }
 
+function applicationStudentTable(data: SuratPdfData) {
+    const headers = ["No", "Nama", "NIS", "Jurusan/Prodi", "Kelas Jurusan"];
+    const width = [700, 2600, 1450, 2600, 1350];
+
+    return new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      columnWidths: width,
+      rows: [
+        new TableRow({
+          children: headers.map(
+            (header, index) =>
+              new TableCell({
+                width: { size: width[index], type: WidthType.DXA },
+                children: [paragraph(header, { alignment: AlignmentType.CENTER, bold: true, after: 0 })],
+              }),
+          ),
+        }),
+        ...data.students.map(
+          (student, index) =>
+            new TableRow({
+              children: [
+                [String(index + 1), student.nama, student.nis, student.jurusan?.nama ?? "—", student.kelas ?? "—"].map(
+                  (value, cellIndex) =>
+                    new TableCell({
+                      width: { size: width[cellIndex], type: WidthType.DXA },
+                      children: [paragraph(value, { alignment: cellIndex === 0 ? AlignmentType.CENTER : AlignmentType.LEFT, after: 0 })],
+                    }),
+                ),
+              ].flat(),
+            }),
+        ),
+      ],
+    });
+}
+
 function studentGroup(data: SuratPdfData) {
   if (data.students.length <= 1) {
     return studentFields(data);
@@ -180,7 +219,7 @@ function getBody(data: SuratPdfData) {
   const isApplication = data.surat.jenis === "pengajuan";
   const isDeparture = data.surat.jenis === "keberangkatan";
   const isMonitoringTask = data.surat.jenis === "tugas_monitoring";
-  const children: Paragraph[] = [
+  const children: Array<Paragraph | Table> = [
     paragraph(body.title, {
       alignment: AlignmentType.CENTER,
       bold: true,
@@ -192,19 +231,41 @@ function getBody(data: SuratPdfData) {
     children.push(
       paragraph(`Nomor : ${data.surat.nomor ?? ""}`, { after: 40 }),
       paragraph("Lamp  : -", { after: 40 }),
-      paragraph("Perihal : Pengajuan Tempat PKL", { after: 180 }),
+      paragraph("Perihal : Izin Praktik Kerja Lapangan.", { after: 180 }),
       paragraph("Kepada Yth :"),
       paragraph(`Bapak/Ibu Pimpinan ${company?.nama ?? "Perusahaan/instansi"}`),
+      ...(company?.alamat ? [paragraph(company.alamat)] : []),
       paragraph("Di tempat", { after: 180 }),
       paragraph("Dengan Hormat,", { after: 180 }),
       paragraph(body.paragraphs[0], bodyParagraph),
-      paragraph("Saya yang bertandatangan di bawah ini :", {
-        indent: 720,
-        after: 100,
-      }),
-      ...studentFields(data, "jurusan-first", 720),
-      paragraph(body.paragraphs[1], { ...bodyParagraph, after: 180 }),
     );
+
+    if (data.students.length > 1) {
+      children.push(
+        paragraph(
+          "Dengan ini memberitahukan bahwa dalam rangka memenuhi tugas dan tanggung jawab tersebut, kami bermaksud mengajukan permohonan Praktik Kerja Lapangan di Perusahaan/instansi yang Bapak/Ibu pimpin.",
+          bodyParagraph,
+        ),
+        paragraph("Dengan ini memberitahukan dengan format, bahwa murid kami:", {
+          after: 100,
+        }),
+        applicationStudentTable(data),
+        paragraph(
+          "Bermaksud mengajukan permohonan Praktik Kerja Lapangan di Perusahaan/instansi yang Bapak/Ibu pimpin.",
+          bodyParagraph,
+        ),
+      );
+    } else {
+      children.push(
+        paragraph("Saya yang bertandatangan di bawah ini :", {
+          indent: 720,
+          after: 100,
+        }),
+        ...studentFields(data, "jurusan-first", 720),
+      );
+    }
+
+    children.push(paragraph(body.paragraphs[2], { ...bodyParagraph, after: 180 }));
   } else if (isParentPermit) {
     children.push(
       paragraph("Yang bertanda tangan di bawah ini:", { after: 120 }),

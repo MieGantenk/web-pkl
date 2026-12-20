@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { assertAdminAction } from "@/lib/actions/admin-guard";
+import { ensureInitialSuratForPengajuan } from "@/lib/actions/surat";
 import { notifyPengajuan } from "@/lib/notifications";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -133,7 +134,7 @@ export async function reviewPengajuanAction(
   const nextStatus =
     data.jenis === "izin"
       ? data.action === "setujui"
-        ? "izin_ortu_diunggah"
+        ? "pengajuan_terbit"
         : "izin_ortu_terbit"
       : data.action === "setujui"
         ? "diterima"
@@ -187,6 +188,28 @@ export async function reviewPengajuanAction(
       .eq("id", dokumen.id);
 
     return { ok: false, message: "Pengajuan belum dapat diperbarui." };
+  }
+
+  if (data.jenis === "balasan" && data.action === "setujui") {
+    try {
+      await ensureInitialSuratForPengajuan(pengajuan.id, adminId ?? pengajuan.dibuat_oleh);
+    } catch {
+      await admin
+        .from("pengajuan_pkl")
+        .update({ status: expectedStatus })
+        .eq("id", pengajuan.id);
+
+      await admin
+        .from("dokumen")
+        .update({ status: "menunggu", catatan: null })
+        .eq("id", dokumen.id);
+
+      return {
+        ok: false,
+        message:
+          "Balasan sudah disetujui tetapi surat otomatis belum berhasil diterbitkan. Coba setujui kembali.",
+      };
+    }
   }
 
   if (adminId) {
