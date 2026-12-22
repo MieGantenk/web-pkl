@@ -42,6 +42,7 @@ const card =
 
 const documentLabels: Record<PengajuanDokumen["jenis"], string> = {
   izin_orang_tua_ttd: "Scan izin orang tua",
+  surat_pengajuan_unggah: "Surat pengajuan",
   surat_balasan_perusahaan: "Surat balasan perusahaan",
   surat_pernyataan: "Surat pernyataan",
   dokumen_pendukung: "Dokumen pendukung",
@@ -120,6 +121,13 @@ export default async function SiswaPengajuanPage() {
     );
   const canUploadBalasan =
     pengajuan?.status === "pengajuan_terbit" && hasPengajuanLetter;
+  const canUploadSuratPengajuan =
+    pengajuan?.status === "pengajuan_terbit" && hasPengajuanLetter;
+  const canUploadPernyataan =
+    pengajuan &&
+    ["diterima", "keberangkatan_terbit", "berlangsung"].includes(
+      pengajuan.status,
+    );
   const canShowTimeline =
     pengajuan &&
     pengajuan.status !== "ditolak" &&
@@ -208,25 +216,87 @@ export default async function SiswaPengajuanPage() {
             </div>
           ) : null}
 
-          {canUploadIzin ? (
-            <div id="upload-izin-ortu" className="scroll-mt-20">
-              <PengajuanUpload
-                pengajuanId={pengajuan.id}
-                jenis="izin_orang_tua_ttd"
-                label="Unggah izin orang tua bertanda tangan"
-                description="Minta tanda tangan orang tua atau wali, lalu unggah scan surat izin yang sudah ditandatangani."
-              />
-            </div>
-          ) : null}
+          <section className="mt-5 border-t border-border pt-5">
+            <h3 className="text-base font-semibold text-ink">Unggah surat</h3>
+            <p className="mt-1 text-sm leading-[22px] text-muted">
+              Unggah berkas pada kartu sesuai tahap pengajuan PKL.
+            </p>
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              <article className="rounded-md border border-border bg-surface p-4">
+                <h4 className="text-sm font-semibold text-ink">
+                  1. Surat izin orang tua
+                </h4>
+                {canUploadIzin ? (
+                  <div id="upload-izin-ortu" className="scroll-mt-20">
+                    <PengajuanUpload
+                      pengajuanId={pengajuan.id}
+                      jenis="izin_orang_tua_ttd"
+                      label="Unggah scan yang ditandatangani"
+                      description="Unggah PDF, JPG, atau PNG hasil tanda tangan orang tua atau wali."
+                    />
+                  </div>
+                ) : (
+                  <p className="mt-3 text-[13px] leading-[18px] text-muted">
+                    Tersedia setelah surat izin otomatis diterbitkan.
+                  </p>
+                )}
+              </article>
 
-          {canUploadBalasan ? (
-            <PengajuanUpload
-              pengajuanId={pengajuan.id}
-              jenis="surat_balasan_perusahaan"
-              label="Unggah surat balasan perusahaan"
-              description="Serahkan surat pengajuan ke perusahaan, lalu unggah surat balasan yang Anda terima."
-            />
-          ) : null}
+              <article className="rounded-md border border-border bg-surface p-4">
+                <h4 className="text-sm font-semibold text-ink">
+                  2. Surat pengajuan
+                </h4>
+                {canUploadSuratPengajuan ? (
+                  <PengajuanUpload
+                    pengajuanId={pengajuan.id}
+                    jenis="surat_pengajuan_unggah"
+                    label="Unggah salinan surat pengajuan"
+                    description="Unggah salinan surat pengajuan yang sudah dicetak atau ditandatangani."
+                  />
+                ) : (
+                  <p className="mt-3 text-[13px] leading-[18px] text-muted">
+                    Tersedia setelah surat pengajuan otomatis diterbitkan.
+                  </p>
+                )}
+              </article>
+
+              <article className="rounded-md border border-border bg-surface p-4">
+                <h4 className="text-sm font-semibold text-ink">
+                  3. Surat balasan perusahaan
+                </h4>
+                {canUploadBalasan ? (
+                  <PengajuanUpload
+                    pengajuanId={pengajuan.id}
+                    jenis="surat_balasan_perusahaan"
+                    label="Unggah surat balasan"
+                    description="Unggah surat penerimaan atau balasan dari perusahaan."
+                  />
+                ) : (
+                  <p className="mt-3 text-[13px] leading-[18px] text-muted">
+                    Tersedia setelah surat pengajuan dapat diproses.
+                  </p>
+                )}
+              </article>
+
+              <article className="rounded-md border border-border bg-surface p-4">
+                <h4 className="text-sm font-semibold text-ink">
+                  4. Surat pernyataan
+                </h4>
+                {canUploadPernyataan ? (
+                  <PengajuanUpload
+                    pengajuanId={pengajuan.id}
+                    jenis="surat_pernyataan"
+                    label="Unggah surat pernyataan"
+                    description="Unggah surat pernyataan siswa setelah pengajuan diterima."
+                  />
+                ) : (
+                  <p className="mt-3 text-[13px] leading-[18px] text-muted">
+                    Tersedia setelah pengajuan PKL diterima admin.
+                  </p>
+                )}
+              </article>
+            </div>
+          </section>
 
           {pengajuan.status === "izin_ortu_diunggah" ? (
             <div className="mt-4 flex items-start gap-2 rounded-sm border border-warning-border bg-warning-bg px-3 py-2.5 text-sm leading-[22px] text-warning">
@@ -407,6 +477,7 @@ export default async function SiswaPengajuanPage() {
               pengajuanId={pengajuan.id}
               anggota={pengajuan.anggota}
               canManage={Boolean(canEditDraft)}
+              status={pengajuan.status}
             />
           </section>
 

@@ -60,7 +60,12 @@ export const anggotaPengajuanSchema = z.object({
 
 export const dokumenPengajuanSchema = z.object({
   pengajuan_id: z.string().regex(postgresUuidPattern, "Pengajuan tidak valid."),
-  jenis: z.enum(["izin_orang_tua_ttd", "surat_balasan_perusahaan"]),
+  jenis: z.enum([
+    "izin_orang_tua_ttd",
+    "surat_pengajuan_unggah",
+    "surat_balasan_perusahaan",
+    "surat_pernyataan",
+  ]),
   file_path: z.string().trim().min(1, "Berkas tidak valid.").max(500),
   file_name: z.string().trim().min(1, "Nama berkas tidak valid.").max(255),
   mime_type: z.enum(["application/pdf", "image/jpeg", "image/png"]),

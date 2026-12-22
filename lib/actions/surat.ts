@@ -137,6 +137,47 @@ async function nextSuratNumber(jenis: JenisSurat) {
   throw new Error("Nomor surat gagal dibuat. Coba lagi.");
 }
 
+export async function ensureInitialSuratForPengajuan(
+  pengajuanId: string,
+  dibuatOleh: string,
+) {
+  const admin = createAdminClient();
+  const issued: Array<{ jenis: JenisSurat; nomor: string }> = [];
+
+  for (const jenis of ["izin_orang_tua", "pengajuan"] as const) {
+    const { data: existing } = await admin
+      .from("surat")
+      .select("id")
+      .eq("pengajuan_id", pengajuanId)
+      .eq("jenis", jenis)
+      .maybeSingle();
+
+    if (existing) continue;
+
+    const nomor = await nextSuratNumber(jenis);
+    const { data: inserted, error } = await admin
+      .from("surat")
+      .insert({
+        pengajuan_id: pengajuanId,
+        jenis,
+        nomor,
+        tanggal_terbit: jakartaToday(),
+        status: "terbit",
+        dibuat_oleh: dibuatOleh,
+      })
+      .select("id")
+      .maybeSingle();
+
+    if (error || !inserted) {
+      throw new Error("Surat awal belum dapat diterbitkan otomatis.");
+    }
+
+    issued.push({ jenis, nomor });
+  }
+
+  return issued;
+}
+
 function revalidateSurat() {
   revalidatePath("/admin/surat");
   revalidatePath("/admin");

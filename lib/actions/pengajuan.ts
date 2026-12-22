@@ -589,6 +589,7 @@ export async function submitPengajuanAction(
     .from("pengajuan_pkl")
     .update({ status: "diajukan", guru_pembimbing_id: null })
     .eq("id", current.id)
+    .eq("status", "draft")
     .select("id")
     .maybeSingle();
 
@@ -833,6 +834,91 @@ export async function removeAnggotaAction(
   return { ok: true, id: member.id };
 }
 
+export async function leavePengajuanAction(
+  pengajuanId: unknown,
+): Promise<PengajuanActionResult> {
+  const session = await requireSiswa();
+  if (!session.ok) return session;
+
+  const parsedId = idSchema.safeParse(pengajuanId);
+  if (!parsedId.success) {
+    return { ok: false, message: "Data pengajuan tidak valid." };
+  }
+
+  const { data: application, error: applicationError } =
+    await session.supabase
+      .from("pengajuan_pkl")
+      .select("id, status, dibuat_oleh")
+      .eq("id", parsedId.data)
+      .maybeSingle();
+
+  if (applicationError || !application) {
+    return { ok: false, message: "Pengajuan tidak ditemukan." };
+  }
+
+  if (application.dibuat_oleh === session.profileId) {
+    return {
+      ok: false,
+      message:
+        "Ketua kelompok tidak dapat keluar. Hubungi admin atau hapus pengajuan.",
+    };
+  }
+
+  if (FINAL_STATUSES.includes(application.status)) {
+    return {
+      ok: false,
+      message: "Anda tidak dapat keluar setelah pengajuan berakhir.",
+    };
+  }
+
+  if (
+    application.status === "diterima" ||
+    application.status === "keberangkatan_terbit" ||
+    application.status === "berlangsung" ||
+    application.status === "penarikan_terbit"
+  ) {
+    return {
+      ok: false,
+      message:
+        "Anda tidak dapat keluar setelah pengajuan diterima atau PKL berlangsung.",
+    };
+  }
+
+  const { data: membership, error: membershipError } =
+    await session.supabase
+      .from("pengajuan_anggota")
+      .select("id, peran")
+      .eq("pengajuan_id", parsedId.data)
+      .eq("siswa_id", session.siswaId)
+      .maybeSingle();
+
+  if (membershipError || !membership) {
+    return { ok: false, message: "Anda bukan anggota pengajuan ini." };
+  }
+
+  if (membership.peran === "ketua") {
+    return {
+      ok: false,
+      message: "Ketua kelompok tidak dapat keluar dari pengajuan.",
+    };
+  }
+
+  const { error: deleteError } = await session.supabase
+    .from("pengajuan_anggota")
+    .delete()
+    .eq("id", membership.id);
+
+  if (deleteError) {
+    return {
+      ok: false,
+      message: "Anda belum dapat keluar dari kelompok. Coba lagi.",
+    };
+  }
+
+  revalidatePengajuan();
+  return { ok: true, id: membership.id };
+}
+
 export async function recordDokumenAction(
   input: unknown,
 ): Promise<PengajuanActionResult> {
@@ -871,35 +957,27 @@ export async function recordDokumenAction(
     return { ok: false, message: "Pengajuan tidak ditemukan." };
   }
 
-  const expectedStatus =
-    data.jenis === "izin_orang_tua_ttd"
-      ? "izin_ortu_terbit"
-      : "pengajuan_terbit";
-  const nextStatus =
-    data.jenis === "izin_orang_tua_ttd"
-      ? current.status === "izin_ortu_terbit"
-        ? "izin_ortu_diunggah"
-        : current.status
-      : "balasan_diunggah";
+  let expectedStatus: StatusPengajuan | null = null;
+  let nextStatus: StatusPengajuan | null = null;
 
-  const activeConsentStatuses: StatusPengajuan[] = [
-    "diajukan",
-    "izin_ortu_terbit",
-    "izin_ortu_diunggah",
-    "pengajuan_terbit",
-    "balasan_diunggah",
-    "diterima",
-    "keberangkatan_terbit",
-    "berlangsung",
-    "penarikan_terbit",
-  ];
+  if (data.jenis === "izin_orang_tua_ttd") {
+    expectedStatus = "izin_ortu_terbit";
+    nextStatus = "izin_ortu_diunggah";
+  } else if (data.jenis === "surat_balasan_perusahaan") {
+    expectedStatus = "pengajuan_terbit";
+    nextStatus = "balasan_diunggah";
+  } else if (data.jenis === "surat_pengajuan_unggah") {
+    expectedStatus = "pengajuan_terbit";
+  } else if (data.jenis === "surat_pernyataan") {
+    expectedStatus =
+      current.status === "diterima" ||
+      current.status === "keberangkatan_terbit" ||
+      current.status === "berlangsung"
+        ? current.status
+        : null;
+  }
 
-  if (
-    (data.jenis === "izin_orang_tua_ttd" &&
-      !activeConsentStatuses.includes(current.status)) ||
-    (data.jenis === "surat_balasan_perusahaan" &&
-      current.status !== expectedStatus)
-  ) {
+  if (!expectedStatus || current.status !== expectedStatus) {
     return {
       ok: false,
       message: "Dokumen belum bisa diunggah pada status pengajuan ini.",
@@ -1003,16 +1081,14 @@ export async function recordDokumenAction(
     return { ok: false, message: "Dokumen belum dapat dicatat. Coba lagi." };
   }
 
-  if (nextStatus !== current.status) {
+  if (nextStatus) {
     const statusResult = await admin
       .from("pengajuan_pkl")
       .update({ status: nextStatus })
       .eq("id", data.pengajuan_id)
-      .eq("status", current.status)
-      .select("id")
-      .maybeSingle();
+      .eq("status", expectedStatus);
 
-    if (statusResult.error || !statusResult.data) {
+    if (statusResult.error) {
       return {
         ok: false,
         message: "Dokumen tersimpan, tetapi status pengajuan belum berubah. Hubungi admin.",
@@ -1025,11 +1101,19 @@ export async function recordDokumenAction(
       judul:
         data.jenis === "izin_orang_tua_ttd"
           ? "Izin orang tua diunggah"
-          : "Balasan perusahaan diunggah",
+          : data.jenis === "surat_balasan_perusahaan"
+            ? "Balasan perusahaan diunggah"
+            : data.jenis === "surat_pengajuan_unggah"
+              ? "Surat pengajuan diunggah"
+              : "Surat pernyataan diunggah",
       pesan:
         data.jenis === "izin_orang_tua_ttd"
           ? "Dokumen izin orang tua sudah diunggah dan menunggu pemeriksaan admin."
-          : "Balasan perusahaan sudah diunggah dan menunggu pemeriksaan admin.",
+          : data.jenis === "surat_balasan_perusahaan"
+            ? "Balasan perusahaan sudah diunggah dan menunggu pemeriksaan admin."
+            : data.jenis === "surat_pengajuan_unggah"
+              ? "Salinan surat pengajuan sudah diunggah."
+              : "Surat pernyataan siswa sudah diunggah.",
     },
     "/admin/pengajuan",
   );

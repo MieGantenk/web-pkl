@@ -27,7 +27,11 @@ export function PengajuanUpload({
   description,
 }: {
   pengajuanId: string;
-  jenis: "izin_orang_tua_ttd" | "surat_balasan_perusahaan";
+  jenis:
+    | "izin_orang_tua_ttd"
+    | "surat_pengajuan_unggah"
+    | "surat_balasan_perusahaan"
+    | "surat_pernyataan";
   label: string;
   description: string;
 }) {

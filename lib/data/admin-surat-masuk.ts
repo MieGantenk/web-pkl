@@ -11,6 +11,7 @@ export const SURAT_MASUK_PAGE_SIZE = 10;
 
 export const jenisDokumenList = [
   "izin_orang_tua_ttd",
+  "surat_pengajuan_unggah",
   "surat_balasan_perusahaan",
   "surat_pernyataan",
   "dokumen_pendukung",
@@ -21,6 +22,7 @@ export type JenisDokumen = (typeof jenisDokumenList)[number];
 
 export const jenisDokumenLabel: Record<JenisDokumen, string> = {
   izin_orang_tua_ttd: "Izin orang tua bertanda tangan",
+  surat_pengajuan_unggah: "Surat pengajuan",
   surat_balasan_perusahaan: "Surat balasan perusahaan",
   surat_pernyataan: "Surat pernyataan",
   dokumen_pendukung: "Dokumen pendukung",

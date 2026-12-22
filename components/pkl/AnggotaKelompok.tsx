@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/pkl/StatusBadge";
 import {
   addAnggotaAction,
+  leavePengajuanAction,
   removeAnggotaAction,
 } from "@/lib/actions/pengajuan";
 import type { PengajuanMember } from "@/lib/data/siswa-pengajuan";
@@ -25,14 +26,17 @@ export function AnggotaKelompok({
   pengajuanId,
   anggota,
   canManage,
+  status,
 }: {
   pengajuanId: string;
   anggota: PengajuanMember[];
   canManage: boolean;
+  status?: string;
 }) {
   const router = useRouter();
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
   const [pending, startTransition] = useTransition();
   const {
     register,
@@ -76,7 +80,6 @@ export function AnggotaKelompok({
           toast.error(result.message);
           return;
         }
-
         toast.success("Anggota kelompok dihapus.");
         setConfirmingId(null);
         router.refresh();
@@ -87,6 +90,30 @@ export function AnggotaKelompok({
       }
     });
   }
+
+  async function leaveGroup() {
+    if (leaving) return;
+    setLeaving(true);
+    try {
+      const result = await leavePengajuanAction(pengajuanId);
+      if (!result.ok) {
+        toast.error(result.message);
+        return;
+      }
+      toast.success("Anda sudah keluar dari kelompok.");
+      router.refresh();
+    } catch {
+      toast.error("Tidak dapat keluar dari kelompok. Coba lagi.");
+    } finally {
+      setLeaving(false);
+    }
+  }
+
+  const canLeave =
+    anggota.some((member) => member.isCurrent && member.peran !== "ketua") &&
+    ["draft", "diajukan", "izin_ortu_terbit", "izin_ortu_diunggah", "pengajuan_terbit", "balasan_diunggah"].includes(
+      status ?? "",
+    );
 
   return (
     <div>
@@ -209,10 +236,29 @@ export function AnggotaKelompok({
           </div>
         </form>
       ) : (
-        <p className="mt-4 border-t border-border pt-4 text-[13px] leading-[18px] text-muted">
-          Hanya ketua kelompok yang dapat mengubah anggota selama pengajuan
-          masih draft.
-        </p>
+        <div className="mt-4 border-t border-border pt-4">
+          {canLeave ? (
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[13px] leading-[18px] text-muted">
+                Anda dapat keluar dari kelompok sebelum pengajuan diterima.
+              </p>
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                loading={leaving}
+                onClick={() => void leaveGroup()}
+              >
+                Keluar dari kelompok
+              </Button>
+            </div>
+          ) : (
+            <p className="text-[13px] leading-[18px] text-muted">
+              Hanya ketua kelompok yang dapat mengubah anggota selama
+              pengajuan masih draft.
+            </p>
+          )}
+        </div>
       )}
     </div>
   );

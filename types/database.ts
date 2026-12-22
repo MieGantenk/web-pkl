@@ -1486,6 +1486,7 @@ export type Database = {
       kehadiran_jurnal: "hadir" | "izin" | "sakit"
       jenis_dokumen:
         | "izin_orang_tua_ttd"
+        | "surat_pengajuan_unggah"
         | "surat_balasan_perusahaan"
         | "surat_pernyataan"
         | "dokumen_pendukung"
@@ -1664,6 +1665,7 @@ export const Constants = {
       kehadiran_jurnal: ["hadir", "izin", "sakit"],
       jenis_dokumen: [
         "izin_orang_tua_ttd",
+        "surat_pengajuan_unggah",
         "surat_balasan_perusahaan",
         "surat_pernyataan",
         "dokumen_pendukung",
