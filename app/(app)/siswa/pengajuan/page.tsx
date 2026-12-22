@@ -113,9 +113,16 @@ export default async function SiswaPengajuanPage() {
     Boolean(
       pengajuan &&
         hasIzinLetter &&
-        !["draft", "ditolak", "dibatalkan", "selesai"].includes(
-          pengajuan.status,
-        ) &&
+        [
+          "izin_ortu_terbit",
+          "izin_ortu_diunggah",
+          "pengajuan_terbit",
+          "balasan_diunggah",
+          "diterima",
+          "keberangkatan_terbit",
+          "berlangsung",
+          "penarikan_terbit",
+        ].includes(pengajuan.status) &&
         izinDocument?.status !== "menunggu" &&
         izinDocument?.status !== "diterima",
     );
