@@ -108,14 +108,30 @@ export default async function SiswaPengajuanPage() {
   const izinDocument = pengajuan?.dokumen.find(
     (dokumen) => dokumen.jenis === "izin_orang_tua_ttd",
   );
+  const suratPengajuanDocument = pengajuan?.dokumen.find(
+    (dokumen) => dokumen.jenis === "surat_pengajuan_unggah",
+  );
+  const balasanDocument = pengajuan?.dokumen.find(
+    (dokumen) => dokumen.jenis === "surat_balasan_perusahaan",
+  );
+  const pernyataanDocument = pengajuan?.dokumen.find(
+    (dokumen) => dokumen.jenis === "surat_pernyataan",
+  );
   const izinVerified = izinDocument?.status === "diterima";
   const canUploadIzin =
     Boolean(
       pengajuan &&
         hasIzinLetter &&
-        !["draft", "ditolak", "dibatalkan", "selesai"].includes(
-          pengajuan.status,
-        ) &&
+        [
+          "izin_ortu_terbit",
+          "izin_ortu_diunggah",
+          "pengajuan_terbit",
+          "balasan_diunggah",
+          "diterima",
+          "keberangkatan_terbit",
+          "berlangsung",
+          "penarikan_terbit",
+        ].includes(pengajuan.status) &&
         izinDocument?.status !== "menunggu" &&
         izinDocument?.status !== "diterima",
     );
@@ -233,6 +249,7 @@ export default async function SiswaPengajuanPage() {
                       jenis="izin_orang_tua_ttd"
                       label="Unggah scan yang ditandatangani"
                       description="Unggah PDF, JPG, atau PNG hasil tanda tangan orang tua atau wali."
+                      existingDocument={izinDocument}
                     />
                   </div>
                 ) : (
@@ -252,6 +269,7 @@ export default async function SiswaPengajuanPage() {
                     jenis="surat_pengajuan_unggah"
                     label="Unggah salinan surat pengajuan"
                     description="Unggah salinan surat pengajuan yang sudah dicetak atau ditandatangani."
+                    existingDocument={suratPengajuanDocument}
                   />
                 ) : (
                   <p className="mt-3 text-[13px] leading-[18px] text-muted">
@@ -270,6 +288,7 @@ export default async function SiswaPengajuanPage() {
                     jenis="surat_balasan_perusahaan"
                     label="Unggah surat balasan"
                     description="Unggah surat penerimaan atau balasan dari perusahaan."
+                    existingDocument={balasanDocument}
                   />
                 ) : (
                   <p className="mt-3 text-[13px] leading-[18px] text-muted">
@@ -288,6 +307,7 @@ export default async function SiswaPengajuanPage() {
                     jenis="surat_pernyataan"
                     label="Unggah surat pernyataan"
                     description="Unggah surat pernyataan siswa setelah pengajuan diterima."
+                    existingDocument={pernyataanDocument}
                   />
                 ) : (
                   <p className="mt-3 text-[13px] leading-[18px] text-muted">

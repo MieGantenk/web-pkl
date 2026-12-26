@@ -1023,6 +1023,46 @@ export async function recordDokumenAction(
     }
   }
 
+  if (data.jenis === "surat_pengajuan_unggah") {
+    const [letterResult, documentResult] = await Promise.all([
+      admin
+        .from("surat")
+        .select("id")
+        .eq("pengajuan_id", current.id)
+        .eq("jenis", "pengajuan")
+        .eq("status", "terbit")
+        .limit(1),
+      admin
+        .from("dokumen")
+        .select("id")
+        .eq("pengajuan_id", current.id)
+        .eq("jenis", data.jenis)
+        .in("status", ["menunggu", "diterima"])
+        .limit(1),
+    ]);
+
+    if (letterResult.error || documentResult.error) {
+      return {
+        ok: false,
+        message: "Status surat pengajuan belum dapat diperiksa.",
+      };
+    }
+
+    if (!letterResult.data?.length) {
+      return {
+        ok: false,
+        message: "Surat pengajuan belum diterbitkan.",
+      };
+    }
+
+    if (documentResult.data?.length) {
+      return {
+        ok: false,
+        message: "Surat pengajuan sudah diunggah dan sedang atau telah diverifikasi.",
+      };
+    }
+  }
+
   const prefix = `${data.pengajuan_id}/`;
   if (
     !data.file_path.startsWith(prefix) ||
@@ -1120,4 +1160,79 @@ export async function recordDokumenAction(
 
   revalidatePengajuan();
   return { ok: true, id: insertResult.data.id };
+}
+
+export async function cancelDokumenAction(
+  dokumenId: unknown,
+): Promise<PengajuanActionResult> {
+  const session = await requireSiswa();
+  if (!session.ok) return session;
+
+  const parsedId = idSchema.safeParse(dokumenId);
+  if (!parsedId.success) {
+    return { ok: false, message: "Dokumen tidak valid." };
+  }
+
+  const admin = createAdminClient();
+  const { data: document, error: documentError } = await admin
+    .from("dokumen")
+    .select("id, pengajuan_id, jenis, status, file_path")
+    .eq("id", parsedId.data)
+    .maybeSingle();
+
+  if (documentError || !document) {
+    return { ok: false, message: "Dokumen tidak ditemukan." };
+  }
+
+  if (document.status !== "menunggu" && document.status !== "revisi") {
+    return {
+      ok: false,
+      message: "Dokumen tidak dapat dibatalkan setelah diterima.",
+    };
+  }
+
+  const { data: membership, error: membershipError } = await admin
+    .from("pengajuan_anggota")
+    .select("id")
+    .eq("pengajuan_id", document.pengajuan_id)
+    .eq("siswa_id", session.siswaId)
+    .maybeSingle();
+
+  if (membershipError || !membership) {
+    return { ok: false, message: "Anda bukan anggota pengajuan ini." };
+  }
+
+  if (
+    document.jenis !== "izin_orang_tua_ttd" &&
+    document.jenis !== "surat_pengajuan_unggah" &&
+    document.jenis !== "surat_balasan_perusahaan" &&
+    document.jenis !== "surat_pernyataan"
+  ) {
+    return { ok: false, message: "Jenis dokumen tidak dapat dibatalkan." };
+  }
+
+  const { error: deleteError } = await admin
+    .from("dokumen")
+    .delete()
+    .eq("id", document.id)
+    .in("status", ["menunggu", "revisi"]);
+
+  if (deleteError) {
+    return { ok: false, message: "Dokumen belum dapat dibatalkan." };
+  }
+
+  if (document.file_path) {
+    await admin.storage.from("dokumen").remove([document.file_path]);
+  }
+
+  if (document.jenis === "izin_orang_tua_ttd") {
+    await admin
+      .from("pengajuan_pkl")
+      .update({ status: "izin_ortu_terbit" })
+      .eq("id", document.pengajuan_id)
+      .eq("status", "izin_ortu_diunggah");
+  }
+
+  revalidatePengajuan();
+  return { ok: true, id: document.id };
 }

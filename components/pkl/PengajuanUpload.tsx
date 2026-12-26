@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Upload } from "lucide-react";
+import { CheckCircle2, Clock3, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { recordDokumenAction } from "@/lib/actions/pengajuan";
+import {
+  cancelDokumenAction,
+  recordDokumenAction,
+} from "@/lib/actions/pengajuan";
 import { compressImage } from "@/lib/image-compression";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -25,6 +28,7 @@ export function PengajuanUpload({
   jenis,
   label,
   description,
+  existingDocument,
 }: {
   pengajuanId: string;
   jenis:
@@ -34,12 +38,19 @@ export function PengajuanUpload({
     | "surat_pernyataan";
   label: string;
   description: string;
+  existingDocument?: {
+    id: string;
+    fileName: string | null;
+    status: "menunggu" | "diterima" | "revisi" | "ditolak";
+    catatan: string | null;
+  } | null;
 }) {
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const inputId = `dokumen-${jenis}`;
 
   async function chooseFile(nextFile: File | null) {
@@ -148,6 +159,28 @@ export function PengajuanUpload({
     }
   }
 
+  async function cancelDocument() {
+    if (!existingDocument || cancelling) return;
+
+    setCancelling(true);
+    setError(null);
+
+    try {
+      const result = await cancelDokumenAction(existingDocument.id);
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+
+      toast.success("Upload surat dibatalkan.");
+      router.refresh();
+    } catch {
+      setError("Upload belum dapat dibatalkan. Coba lagi.");
+    } finally {
+      setCancelling(false);
+    }
+  }
+
   return (
     <div className="mt-4 border-t border-border pt-4">
       <p className="text-[13px] font-medium leading-[18px] text-ink">{label}</p>
@@ -155,6 +188,72 @@ export function PengajuanUpload({
         {description}
       </p>
 
+      {existingDocument ? (
+        <div
+          role="status"
+          className={cn(
+            "mt-3 rounded-md border px-3 py-3 transition-[border-color,background-color]",
+            existingDocument.status === "diterima"
+              ? "border-success-border bg-success-bg"
+              : existingDocument.status === "revisi" ||
+                  existingDocument.status === "ditolak"
+                ? "border-warning-border bg-warning-bg"
+                : "border-info-border bg-info-bg",
+          )}
+        >
+          <div className="flex items-start gap-2">
+            {existingDocument.status === "diterima" ? (
+              <CheckCircle2
+                className="mt-0.5 size-4 shrink-0 text-success"
+                strokeWidth={1.75}
+                aria-hidden
+              />
+            ) : (
+              <Clock3
+                className="mt-0.5 size-4 shrink-0 text-info"
+                strokeWidth={1.75}
+                aria-hidden
+              />
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-semibold text-ink">
+                {existingDocument.status === "diterima"
+                  ? "Sudah diterima admin"
+                  : existingDocument.status === "revisi"
+                    ? "Perlu revisi"
+                    : existingDocument.status === "ditolak"
+                      ? "Tidak diterima admin"
+                      : "Menunggu konfirmasi admin"}
+              </p>
+              <p className="mt-0.5 break-words text-[12px] leading-4 text-muted">
+                {existingDocument.fileName ?? "Berkas sudah tersimpan"}
+              </p>
+              {existingDocument.catatan ? (
+                <p className="mt-1 text-[12px] leading-4 text-ink-soft">
+                  Catatan: {existingDocument.catatan}
+                </p>
+              ) : null}
+            </div>
+            {existingDocument.status === "menunggu" ||
+            existingDocument.status === "revisi" ? (
+              <button
+                type="button"
+                onClick={() => void cancelDocument()}
+                disabled={cancelling}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-sm px-2 text-[13px] font-semibold text-danger hover:bg-danger-bg"
+              >
+                <X className="size-4" strokeWidth={1.75} aria-hidden />
+                {cancelling ? "Membatalkan…" : "Batalkan"}
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {!existingDocument ||
+      existingDocument.status === "revisi" ||
+      existingDocument.status === "ditolak" ? (
+        <>
       <label
         htmlFor={inputId}
         className={cn(
@@ -215,6 +314,8 @@ export function PengajuanUpload({
           Unggah dokumen
         </Button>
       </div>
+        </>
+      ) : null}
     </div>
   );
 }

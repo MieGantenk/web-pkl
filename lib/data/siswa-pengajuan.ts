@@ -9,6 +9,7 @@ import type {
 } from "@/lib/status";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { ensureInitialSuratForPengajuan } from "@/lib/actions/surat";
 
 const FINAL_STATUSES: StatusPengajuan[] = [
   "ditolak",
@@ -205,7 +206,7 @@ export const getSiswaPengajuan = cache(
       throw new Error("Gagal memuat anggota pengajuan.");
     }
 
-    const [documentRes, letterRes] = await Promise.all([
+    const [documentRes, initialLetterRes] = await Promise.all([
       supabase
         .from("dokumen")
         .select(
@@ -219,6 +220,45 @@ export const getSiswaPengajuan = cache(
         .eq("pengajuan_id", application.id)
         .order("created_at", { ascending: false }),
     ]);
+
+    let letterRes = initialLetterRes;
+
+    if (
+      !letterRes.error &&
+      [
+        "pengajuan_terbit",
+        "balasan_diunggah",
+        "diterima",
+        "keberangkatan_terbit",
+        "berlangsung",
+        "penarikan_terbit",
+      ].includes(application.status)
+    ) {
+      const letterTypes = new Set(
+        (letterRes.data ?? [])
+          .filter((letter) => letter.status === "terbit")
+          .map((letter) => letter.jenis),
+      );
+
+      if (
+        !letterTypes.has("izin_orang_tua") ||
+        !letterTypes.has("pengajuan")
+      ) {
+        try {
+          await ensureInitialSuratForPengajuan(
+            application.id,
+            application.dibuat_oleh,
+          );
+          letterRes = await supabase
+            .from("surat")
+            .select("id, jenis, nomor, tanggal_terbit, status")
+            .eq("pengajuan_id", application.id)
+            .order("created_at", { ascending: false });
+        } catch {
+          // Data surat lama tetap ditampilkan apa adanya.
+        }
+      }
+    }
 
     if (documentRes.error || letterRes.error) {
       throw new Error("Gagal memuat dokumen pengajuan.");
