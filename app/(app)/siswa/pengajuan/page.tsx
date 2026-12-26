@@ -123,8 +123,6 @@ export default async function SiswaPengajuanPage() {
       pengajuan &&
         hasIzinLetter &&
         [
-          "izin_ortu_terbit",
-          "izin_ortu_diunggah",
           "pengajuan_terbit",
           "balasan_diunggah",
           "diterima",
@@ -138,7 +136,20 @@ export default async function SiswaPengajuanPage() {
   const canUploadBalasan =
     pengajuan?.status === "pengajuan_terbit" && hasPengajuanLetter;
   const canUploadSuratPengajuan =
-    pengajuan?.status === "pengajuan_terbit" && hasPengajuanLetter;
+    Boolean(
+      pengajuan &&
+        hasPengajuanLetter &&
+        [
+          "pengajuan_terbit",
+          "balasan_diunggah",
+          "diterima",
+          "keberangkatan_terbit",
+          "berlangsung",
+          "penarikan_terbit",
+        ].includes(pengajuan.status) &&
+        suratPengajuanDocument?.status !== "menunggu" &&
+        suratPengajuanDocument?.status !== "diterima",
+    );
   const canUploadPernyataan =
     pengajuan &&
     ["diterima", "keberangkatan_terbit", "berlangsung"].includes(

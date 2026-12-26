@@ -961,8 +961,15 @@ export async function recordDokumenAction(
   let nextStatus: StatusPengajuan | null = null;
 
   if (data.jenis === "izin_orang_tua_ttd") {
-    expectedStatus = "izin_ortu_terbit";
-    nextStatus = "izin_ortu_diunggah";
+    expectedStatus =
+      current.status === "pengajuan_terbit" ||
+      current.status === "balasan_diunggah" ||
+      current.status === "diterima" ||
+      current.status === "keberangkatan_terbit" ||
+      current.status === "berlangsung" ||
+      current.status === "penarikan_terbit"
+        ? current.status
+        : null;
   } else if (data.jenis === "surat_balasan_perusahaan") {
     expectedStatus = "pengajuan_terbit";
     nextStatus = "balasan_diunggah";
